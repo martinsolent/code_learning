@@ -1,0 +1,58 @@
+WEBVTT
+
+00:00:00.300 --> 00:00:01.378
+This is Read It Cold.
+
+00:00:01.378 --> 00:00:09.900
+You'll be given a short program in a language you haven't studied, and your job is to work out what it does just by reading it, before you run it or look anything up.
+
+00:00:10.800 --> 00:00:13.320
+Start by choosing a program and a language.
+
+00:00:13.320 --> 00:00:19.298
+The program does the same job in every language, so you can come back and try a second one to compare.
+
+00:00:19.298 --> 00:00:26.331
+Then keep to the rules: don't run it, don't search, and use what you already know from Python, JavaScript, HTML and CSS.
+
+00:00:27.231 --> 00:00:29.267
+Now read the code and mark every line.
+
+00:00:29.267 --> 00:00:34.838
+Click a line once if you know what it does, twice if you can guess, and three times if you have no idea.
+
+00:00:34.838 --> 00:00:39.071
+Guessing is the whole point, and a wrong guess still shows you what to look up.
+
+00:00:39.971 --> 00:00:43.204
+Next, say in plain English what you think the program does.
+
+00:00:43.204 --> 00:00:50.765
+Write down what you expect it to print, and note the clues you used, such as names, symbols, or shapes you recognised from somewhere else.
+
+00:00:51.665 --> 00:00:54.492
+When you've made your best guess, reveal the program.
+
+00:00:54.492 --> 00:01:01.799
+You'll see what it really prints, a plain English summary, and a short note under every line, with the Python version where there is one.
+
+00:01:01.799 --> 00:01:03.932
+Then say how close your description was.
+
+00:01:04.832 --> 00:01:06.877
+Now you're allowed to look something up.
+
+00:01:06.877 --> 00:01:11.275
+Pick a line you marked no idea, find out what it means, and write down what you found.
+
+00:01:12.175 --> 00:01:19.139
+Finish with the reflection questions: which clues helped, which lines surprised you, and what you'll try differently next time.
+
+00:01:19.139 --> 00:01:21.113
+Then copy your work out as Markdown.
+
+00:01:22.013 --> 00:01:22.527
+That's it.
+
+00:01:22.527 --> 00:01:25.917
+Choose a program, read it cold, and see how much you already know.

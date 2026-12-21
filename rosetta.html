@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rosetta Grid: learn a new language from the ones you know</title>
+<meta name="claude:search" content="A learning activity for programming students. Pick a new language (Ruby, PHP, Java or Go), mark an example program line by line as known, guessable or unknown, then fill a grid of twelve core concepts in Python, JavaScript and the new language and check each row. Finishes with reflection questions and a Markdown export. Similar to a Rosetta stone or cheat-sheet worksheet.">
+<style>
+:root{--bg:#f6f8fa;--card:#fff;--text:#1f2328;--muted:#59636e;--line:#d1d9e0;--accent:#0969da;--accent-bg:#ddf4ff;--ok:#1a7f37;--ok-bg:#dafbe1;--mid:#9a6700;--mid-bg:#fff8c5;--bad:#cf222e;--bad-bg:#ffebe9;--code-bg:#0d1117;--code-text:#e6edf3}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1117;--card:#151b23;--text:#e6edf3;--muted:#9198a1;--line:#3d444d;--accent:#4493f8;--accent-bg:#102a4c;--ok:#3fb950;--ok-bg:#0f2d1a;--mid:#d29922;--mid-bg:#2f2508;--bad:#f85149;--bad-bg:#3a1517;--code-bg:#010409}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.wrap{max-width:1100px;margin:0 auto;padding:20px 16px 64px}
+h1{font-size:1.9rem;line-height:1.2;margin:8px 0 6px}
+h2{font-size:1.25rem;margin:40px 0 4px}
+h3{font-size:1rem;margin:0 0 2px}
+.lead{font-size:1.08rem;color:var(--muted);margin:0 0 12px;max-width:70ch}
+.small{font-size:.9rem;color:var(--muted)}
+.hidden{display:none!important}
+.mono,pre,textarea{font-family:ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<link rel="stylesheet" href="css/site.css">
+<script src="js/site.js"></script>
+</head>
+<body data-nl-page="rosetta">
+<div class="wrap">
+
+<header>
+  <h1>Rosetta Grid</h1>
+  <p class="lead">You already read and write Python and JavaScript, and you have met HTML and CSS. This activity uses what you know to get a first foothold in a language you haven't seen before.</p>
+</header>
+
+<style>
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:12px 0 0;padding:0;list-style:none;counter-reset:s}
+.steps li{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px;counter-increment:s}
+.steps li::before{content:counter(s);display:inline-block;width:1.6em;height:1.6em;line-height:1.6em;text-align:center;border-radius:50%;background:var(--accent);color:#fff;font-weight:700;font-size:.85rem;margin-right:8px}
+.langs{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:12px}
+.lang{text-align:left;background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:12px 14px}
+.lang:hover{border-color:var(--accent)}
+.lang[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-bg);box-shadow:inset 0 0 0 1px var(--accent)}
+.lang b{display:block}
+.lang span{color:var(--muted);font-size:.9rem}
+</style>
+<ol class="steps">
+  <li>Choose a new language</li>
+  <li>Read the same short program in all three languages</li>
+  <li>Fill in the grid, then check each row</li>
+  <li>Reflect and copy your work out</li>
+</ol>
+
+<section id="s1" aria-labelledby="h1a">
+  <h2 id="h1a">1. Choose a new language</h2>
+  <p class="small" style="margin:0">Pick one. You can come back and try another, and your answers for each are kept separately.</p>
+  <div class="langs" id="langs"></div>
+</section>
+
+<style>
+.cols{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin-top:12px;align-items:start}
+@media (min-width:900px){.cols{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.panel h3{padding:8px 12px;border-bottom:1px solid var(--line);font-size:.95rem}
+.panel pre{margin:0;padding:12px;background:var(--code-bg);color:var(--code-text);font-size:13.5px;line-height:1.55;overflow:auto;white-space:pre}
+.lines{background:var(--code-bg);color:var(--code-text);padding:6px 0}
+.ln{display:flex;align-items:center;gap:8px;width:100%;text-align:left;background:none;border:0;border-left:4px solid transparent;color:var(--code-text);padding:1px 8px 1px 8px;font:13.5px/1.55 ui-monospace,"SF Mono",Menlo,Consolas,monospace;white-space:pre}
+.ln:hover{background:rgba(255,255,255,.08)}
+.ln .t{flex:1;overflow:hidden;text-overflow:clip}
+.ln .tag{flex:none;font:600 .72rem -apple-system,"Segoe UI",sans-serif;padding:0 6px;border-radius:9px;min-width:5.6em;text-align:center}
+.ln[data-m="1"]{border-left-color:#3fb950;background:rgba(63,185,80,.16)}
+.ln[data-m="2"]{border-left-color:#d29922;background:rgba(210,153,34,.20)}
+.ln[data-m="3"]{border-left-color:#f85149;background:rgba(248,81,73,.20)}
+.ln[data-m="1"] .tag{background:#3fb950;color:#04260f}
+.ln[data-m="2"] .tag{background:#d29922;color:#2b1d00}
+.ln[data-m="3"] .tag{background:#f85149;color:#3a0507}
+.ln.blank{cursor:default;min-height:1.55em}
+.tally{display:flex;flex-wrap:wrap;gap:8px 18px;margin:10px 0 0;font-weight:600}
+.tally span{font-weight:400;color:var(--muted)}
+.empty{background:var(--card);border:1px dashed var(--line);border-radius:10px;padding:16px;color:var(--muted);margin-top:12px}
+</style>
+<section id="s2" aria-labelledby="h2a">
+  <h2 id="h2a">2. Read the same program three ways</h2>
+  <p class="lead" style="margin-bottom:4px">All three programs do the same job: they go through a list of scores and print pass or fail for each. Read the new language's version and click each line to mark it. Click again to change the mark. Go with your first instinct.</p>
+  <p class="small" style="margin:0"><b>Know it</b> means you could write that line yourself. <b>Can guess</b> means you can work out what it does from what you know. <b>No idea</b> means you can't yet.</p>
+  <div id="exampleBox"></div>
+</section>
+
+<style>
+.row{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin-top:12px}
+@media (min-width:900px){.row{grid-template-columns:210px repeat(3,minmax(0,1fr))}}
+.badge{display:inline-block;font-size:.75rem;font-weight:700;background:var(--ok-bg,#dafbe1);color:var(--ok,#1a7f37);border:1px solid var(--ok,#1a7f37);border-radius:999px;padding:0 8px;vertical-align:middle;white-space:nowrap}
+.concept p{margin:2px 0 8px;color:var(--muted);font-size:.9rem}
+.cell label{display:block;font-weight:600;font-size:.9rem;margin-bottom:4px}
+textarea{width:100%;min-height:92px;resize:vertical;font-size:13.5px;line-height:1.5;padding:8px 10px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--text);tab-size:4}
+.ref{margin-top:8px}
+.ref pre{margin:0;padding:10px 12px;background:var(--code-bg);color:var(--code-text);border-radius:8px;font-size:13.5px;line-height:1.5;overflow:auto;white-space:pre}
+.self{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.self button{border:1.5px solid var(--line);background:var(--card);border-radius:14px;padding:1px 10px;font-size:.85rem}
+.self button[aria-pressed="true"][data-v="m"]{background:var(--ok-bg);border-color:var(--ok);font-weight:600}
+.self button[aria-pressed="true"][data-v="c"]{background:var(--mid-bg);border-color:var(--mid);font-weight:600}
+.self button[aria-pressed="true"][data-v="x"]{background:var(--bad-bg);border-color:var(--bad);font-weight:600}
+.note{grid-column:1/-1;border-left:4px solid var(--accent);background:var(--accent-bg);padding:8px 12px;border-radius:0 8px 8px 0;font-size:.95rem}
+.btn{background:var(--card);border:1.5px solid var(--line);border-radius:8px;padding:7px 14px}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+.btn.primary:hover{filter:brightness(1.1)}
+.progress{position:sticky;top:0;z-index:2;background:var(--bg);padding:8px 0;border-bottom:1px solid var(--line);margin-top:8px;font-weight:600}
+.progress span{font-weight:400;color:var(--muted)}
+</style>
+<section id="s3" aria-labelledby="h3a">
+  <h2 id="h3a">3. Fill in the grid</h2>
+  <p class="lead" style="margin-bottom:4px"><b>If this is your first time, begin with the four rows marked Start here</b> (print, variable, if and loop). They cover most of what a short program needs. Do the other eight when you are ready. For each row, write the code in Python and JavaScript from memory, then have a go in the new language, even if you're guessing. Press Check this row to see a reference answer, then mark how you did. Close counts. The point is to notice where your guesses were right and why.</p>
+  <div class="progress" id="progress" aria-live="polite"></div>
+  <div id="grid"></div>
+</section>
+
+<style>
+.q{margin-top:14px}
+.q label{display:block;font-weight:600;margin-bottom:4px}
+.q textarea{min-height:76px;font-family:inherit;font-size:1rem}
+.check{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:4px 18px 10px;margin-top:12px}
+.check ol{padding-left:1.2rem;margin:6px 0}
+.check li{margin:6px 0}
+.exp{width:100%;min-height:200px;margin-top:8px;font-size:13px}
+.msg{margin-left:10px;color:var(--ok);font-weight:600}
+</style>
+<section id="s4" aria-labelledby="h4a">
+  <h2 id="h4a">4. Reflect</h2>
+  <p class="lead" style="margin-bottom:0">Short answers are fine. These questions are the part that carries over to the next language you meet.</p>
+  <div id="reflect"></div>
+  <div class="check">
+    <h3 style="margin-top:12px">A checklist for any new language</h3>
+    <ol>
+      <li>How do I run a program?</li>
+      <li>How do I make a variable, and does it need a type?</li>
+      <li>How do I write conditions, loops and functions?</li>
+      <li>What are its lists and dictionaries called?</li>
+      <li>How do errors and imports work?</li>
+      <li>Where are the official docs, and what do they call things?</li>
+    </ol>
+    <p class="small" style="margin:0">Every row in the grid is one of these questions. Use the grid as the template for the next language.</p>
+  </div>
+</section>
+
+<section id="s5" aria-labelledby="h5a">
+  <h2 id="h5a">5. Copy your work out</h2>
+  <p class="small" style="margin:0 0 6px">This gathers your marks, answers and reflections as Markdown that you can paste into Moodle, a document or a GitHub issue.</p>
+  <button class="btn primary" id="copy" type="button">Copy as Markdown</button><span class="msg" id="copyMsg" role="status"></span>
+  <textarea class="exp" id="md" readonly aria-label="Your work as Markdown"></textarea>
+  <p style="margin-top:20px"><button class="btn" id="reset" type="button">Start again</button> <span class="small" id="resetMsg"></span></p>
+</section>
+
+</div>
+
+<script>
+/* ---------- Content ---------- */
+const NAMES = {python:'Python', js:'JavaScript', ruby:'Ruby', php:'PHP', java:'Java', go:'Go'};
+const TARGETS = [
+  {id:'ruby', blurb:'Reads a lot like Python, but blocks close with end instead of indentation.'},
+  {id:'php',  blurb:'Sits behind a great many websites, and mixes with HTML.'},
+  {id:'java', blurb:'Wants types written out, and is compiled before it runs.'},
+  {id:'go',   blurb:'Small and typed, and handles errors without try and catch.'}
+];
+const J = (...l) => l.join('\n');
+
+const EXAMPLE = {
+ python: J('scores = [72, 38, 55]','','def result(score):','    if score >= 40:','        return "pass"','    else:','        return "fail"','','for s in scores:','    print(f"{s}: {result(s)}")'),
+ js: J('const scores = [72, 38, 55];','','function result(score) {','  if (score >= 40) {','    return "pass";','  } else {','    return "fail";','  }','}','','for (const s of scores) {','  console.log(`${s}: ${result(s)}`);','}'),
+ ruby: J('scores = [72, 38, 55]','','def result(score)','  if score >= 40','    "pass"','  else','    "fail"','  end','end','','scores.each do |s|','  puts "#{s}: #{result(s)}"','end'),
+ php: J('<?php','$scores = [72, 38, 55];','','function result($score) {','    if ($score >= 40) {','        return "pass";','    } else {','        return "fail";','    }','}','','foreach ($scores as $s) {','    echo "$s: " . result($s) . "\\n";','}'),
+ java: J('public class Results {','    static String result(int score) {','        if (score >= 40) {','            return "pass";','        } else {','            return "fail";','        }','    }','','    public static void main(String[] args) {','        int[] scores = {72, 38, 55};','        for (int s : scores) {','            System.out.println(s + ": " + result(s));','        }','    }','}'),
+ go: J('package main','','import "fmt"','','func result(score int) string {','    if score >= 40 {','        return "pass"','    }','    return "fail"','}','','func main() {','    scores := []int{72, 38, 55}','    for _, s := range scores {','        fmt.Printf("%d: %s\\n", s, result(s))','    }','}')
+};
+
+const ROWS = [
+ {id:'print', concept:'Print a message', prompt:'Print the word Hello.',
+  refs:{python:'print("Hello")', js:'console.log("Hello");', ruby:'puts "Hello"', php:'echo "Hello";', java:'System.out.println("Hello");', go:'fmt.Println("Hello")'},
+  note:'Same job, six different spellings. Notice which ones need a semicolon and which need an object name in front.'},
+ {id:'var', concept:'Make a variable and change it', prompt:'Make a variable called score holding 72, then change it to 80.',
+  refs:{python:J('score = 72','score = 80'), js:J('let score = 72;','score = 80;'), ruby:J('score = 72','score = 80'), php:J('$score = 72;','$score = 80;'), java:J('int score = 72;','score = 80;'), go:J('score := 72','score = 80')},
+  note:'PHP puts a $ on every variable. Java makes you say the type. In Go, := makes a new variable and = changes an existing one.'},
+ {id:'comment', concept:'Write a comment', prompt:'Write a one line comment.',
+  refs:{python:'# a comment', js:'// a comment', ruby:'# a comment', php:'// a comment', java:'// a comment', go:'// a comment'},
+  note:'Python and Ruby use #. Most of the others use //. PHP accepts both.'},
+ {id:'if', concept:'If and else', prompt:'Print pass if score is at least 40, otherwise print fail.',
+  refs:{python:J('if score >= 40:','    print("pass")','else:','    print("fail")'),
+        js:J('if (score >= 40) {','  console.log("pass");','} else {','  console.log("fail");','}'),
+        ruby:J('if score >= 40','  puts "pass"','else','  puts "fail"','end'),
+        php:J('if ($score >= 40) {','    echo "pass";','} else {','    echo "fail";','}'),
+        java:J('if (score >= 40) {','    System.out.println("pass");','} else {','    System.out.println("fail");','}'),
+        go:J('if score >= 40 {','    fmt.Println("pass")','} else {','    fmt.Println("fail")','}')},
+  note:'Look at what marks the start and end of each block: a colon and indentation, braces, or the word end. Go has braces but no brackets around the condition.'},
+ {id:'list', concept:'A list of values', prompt:'Make a list holding 72, 38 and 55.',
+  refs:{python:'scores = [72, 38, 55]', js:'const scores = [72, 38, 55];', ruby:'scores = [72, 38, 55]', php:'$scores = [72, 38, 55];', java:'int[] scores = {72, 38, 55};', go:'scores := []int{72, 38, 55}'},
+  note:'Java and Go want the type of the items written out. Java uses braces for the values, Go puts the type before them.'},
+ {id:'loop', concept:'Loop over a list', prompt:'Print every item in a list called scores.',
+  refs:{python:J('for s in scores:','    print(s)'),
+        js:J('for (const s of scores) {','  console.log(s);','}'),
+        ruby:J('scores.each do |s|','  puts s','end'),
+        php:J('foreach ($scores as $s) {','    echo $s . "\\n";','}'),
+        java:J('for (int s : scores) {','    System.out.println(s);','}'),
+        go:J('for _, s := range scores {','    fmt.Println(s)','}')},
+  note:'Go\'s range gives you the position and the value, and the underscore says you don\'t want the position. Ruby hands each item to a block instead of using a for keyword.'},
+ {id:'func', concept:'Define and call a function', prompt:'Write a function called twice that returns its number doubled, then call it with 4.',
+  refs:{python:J('def twice(n):','    return n * 2','','twice(4)'),
+        js:J('function twice(n) {','  return n * 2;','}','','twice(4);'),
+        ruby:J('def twice(n)','  n * 2','end','','twice(4)'),
+        php:J('function twice($n) {','    return $n * 2;','}','','twice(4);'),
+        java:J('static int twice(int n) {','    return n * 2;','}','','twice(4);'),
+        go:J('func twice(n int) int {','    return n * 2','}','','twice(4)')},
+  note:'The keyword changes (def, function, func). Java and Go also say what type goes in and what type comes out. Ruby returns the last value without needing the word return.'},
+ {id:'dict', concept:'A dictionary of pairs', prompt:'Make a dictionary with ana as 30 and bo as 25, then look up ana.',
+  refs:{python:J('ages = {"ana": 30, "bo": 25}','ages["ana"]'),
+        js:J('const ages = {ana: 30, bo: 25};','ages["ana"];'),
+        ruby:J('ages = {"ana" => 30, "bo" => 25}','ages["ana"]'),
+        php:J('$ages = ["ana" => 30, "bo" => 25];','$ages["ana"];'),
+        java:J('Map<String, Integer> ages = new HashMap<>();','ages.put("ana", 30);','ages.put("bo", 25);','ages.get("ana");'),
+        go:J('ages := map[string]int{"ana": 30, "bo": 25}','ages["ana"]')},
+  note:'Ruby and PHP join keys to values with =>. Java builds the map with method calls, which is why it takes more lines. The names change too: dictionary, object, hash, associative array, map.'},
+ {id:'interp', concept:'Put a value inside text', prompt:'Make a variable name holding "Ana", then print Hello, followed by the name.',
+  refs:{python:J('name = "Ana"','print(f"Hello, {name}")'),
+        js:J('const name = "Ana";','console.log(`Hello, ${name}`);'),
+        ruby:J('name = "Ana"','puts "Hello, #{name}"'),
+        php:J('$name = "Ana";','echo "Hello, $name";'),
+        java:J('String name = "Ana";','System.out.println("Hello, " + name);'),
+        go:J('name := "Ana"','fmt.Printf("Hello, %s\\n", name)')},
+  note:'Three styles: an f in front of the quotes, backticks with ${ }, or #{ } inside normal quotes. Java and Go join strings with + or a format code.'},
+ {id:'error', concept:'Handle an error', prompt:'Try something that might fail, and print a message if it does. Turning the text "abc" into a number is a good candidate.',
+  refs:{python:J('try:','    n = int("abc")','except ValueError:','    print("not a number")'),
+        js:J('try {','  JSON.parse("abc");','} catch (err) {','  console.log("not valid");','}'),
+        ruby:J('begin','  Integer("abc")','rescue ArgumentError','  puts "not a number"','end'),
+        php:J('try {','    intdiv(1, 0);','} catch (DivisionByZeroError $e) {','    echo "divide by zero";','}'),
+        java:J('try {','    Integer.parseInt("abc");','} catch (NumberFormatException e) {','    System.out.println("not a number");','}'),
+        go:J('_, err := strconv.Atoi("abc")','if err != nil {','    fmt.Println("not a number")','}')},
+  note:'JavaScript and PHP don\'t throw for a bad number, so the examples use something that does. Compare the shape instead: try with except, catch or rescue. Go has no try at all. Functions hand back an error value and you check it.'},
+ {id:'import', concept:'Bring in a library or file', prompt:'Write the line that lets you use code from somewhere else.',
+  refs:{python:'import random', js:'import { readFileSync } from "fs";', ruby:'require "json"', php:'require "helpers.php";', java:'import java.util.List;', go:'import "strings"'},
+  note:'Four different words for the same idea: import, require, use and include. The docs for a language will tell you which one it prefers.'},
+ {id:'equal', concept:'Check two things are equal', prompt:'Check whether score is equal to 40.',
+  refs:{python:'score == 40', js:'score === 40', ruby:'score == 40', php:'$score === 40', java:J('score == 40','name.equals("Ana")   // for text'), go:'score == 40'},
+  note:'This is a false friend. JavaScript and PHP have == and ===, and === is usually the one you want. In Java, == on text compares whether it is the same object, so you use .equals instead.'}
+];
+
+/* ---------- State ---------- */
+const KEY = 'rosetta-grid-v1';
+let state = {v:1, lang:null, marks:{}, cells:{}, checked:{}, self:{}, refl:{}};
+const REFLECT = [
+  ['r1','Which rows felt most like Python, and which felt most like JavaScript?'],
+  ['r2','Which row surprised you most? Say what you expected and what you found.'],
+  ['r3','Did anything here remind you of HTML or CSS, such as nesting, braces, or key and value pairs?'],
+  ['r4','What would you look up next to write a small program of your own in this language?']
+];
+const MARKS = ['Not marked','Know it','Can guess','No idea'];
+const ICONS = ['','✓','?','✗'];
+const $ = id => document.getElementById(id);
+const hot = window.claude && window.claude.hot;
+
+function save(){
+  try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){}
+}
+function loadLocal(){
+  try{ const d = JSON.parse(localStorage.getItem(KEY) || 'null'); if(d && d.v === 1) state = d; }catch(e){}
+}
+function changed(){ save(); updateProgress(); updateMd(); }
+function el(tag, cls, text){ const e = document.createElement(tag); if(cls) e.className = cls; if(text !== undefined) e.textContent = text; return e; }
+
+/* ---------- Step 1 ---------- */
+function renderLangs(){
+  const box = $('langs'); box.textContent = '';
+  TARGETS.forEach(t => {
+    const b = el('button','lang'); b.type = 'button';
+    b.setAttribute('aria-pressed', String(state.lang === t.id));
+    b.append(el('b', '', NAMES[t.id]), el('span','',t.blurb));
+    b.addEventListener('click', () => { state.lang = t.id; if(window.NL) NL.setLang(t.id); save(); renderAll(); });
+    box.appendChild(b);
+  });
+}
+
+/* ---------- Step 2 ---------- */
+function codePanel(title, code){
+  const p = el('div','panel'); p.append(el('h3','',title));
+  const pre = el('pre'); pre.textContent = code; pre.tabIndex = 0; p.append(pre); return p;
+}
+function renderExample(){
+  const box = $('exampleBox'); box.textContent = '';
+  if(!state.lang){ box.append(el('div','empty','Choose a language in step 1 to see the example.')); return; }
+  const lang = state.lang, lines = EXAMPLE[lang].split('\n');
+  if(!state.marks[lang] || state.marks[lang].length !== lines.length) state.marks[lang] = lines.map(() => 0);
+  const cols = el('div','cols');
+  cols.append(codePanel('Python', EXAMPLE.python), codePanel('JavaScript', EXAMPLE.js));
+  const p = el('div','panel'); p.append(el('h3','',NAMES[lang] + ' (click each line to mark it)'));
+  const wrap = el('div','lines');
+  lines.forEach((txt, i) => {
+    if(!txt.trim()){ const b = el('div','ln blank'); b.setAttribute('aria-hidden','true'); wrap.append(b); return; }
+    const b = el('button','ln'); b.type = 'button';
+    b.append(el('span','t',txt), el('span','tag',''));
+    const paint = () => {
+      const m = state.marks[lang][i];
+      b.dataset.m = m;
+      b.querySelector('.tag').textContent = m ? ICONS[m] + ' ' + MARKS[m] : '';
+      b.setAttribute('aria-label', 'Line ' + (i+1) + ': ' + txt + '. Mark: ' + MARKS[m] + '. Press to change.');
+    };
+    paint();
+    b.addEventListener('click', () => { state.marks[lang][i] = (state.marks[lang][i] + 1) % 4; paint(); tally(); changed(); });
+    wrap.append(b);
+  });
+  p.append(wrap); cols.append(p); box.append(cols);
+  const t = el('div','tally'); t.id = 'tally'; t.setAttribute('aria-live','polite'); box.append(t);
+  tally();
+}
+function counts(lang){
+  const m = (state.marks[lang] || []);
+  const lines = EXAMPLE[lang].split('\n');
+  let total = 0, c = [0,0,0,0];
+  lines.forEach((t,i) => { if(t.trim()){ total++; c[m[i] || 0]++; } });
+  return {total, c};
+}
+function tally(){
+  const t = $('tally'); if(!t || !state.lang) return;
+  const {total, c} = counts(state.lang);
+  t.innerHTML = '<div>✓ Know it ' + c[1] + '</div><div>? Can guess ' + c[2] + '</div><div>✗ No idea ' + c[3] + '</div><div><span>' + c[0] + ' of ' + total + ' lines not marked yet</span></div>';
+}
+
+/* ---------- Step 3 ---------- */
+function cellKey(row, lk){ return row + ':' + lk; }
+const STARTERS = ['print','var','if','loop'];
+function renderGrid(){
+  const g = $('grid'); g.textContent = '';
+  const keys = ['python','js'].concat(state.lang ? [state.lang] : []);
+  ROWS.forEach((r, idx) => {
+    const row = el('div','row'); row.dataset.id = r.id;
+    const c = el('div','concept');
+    const h3 = el('h3','',(idx+1) + '. ' + r.concept);
+    if(STARTERS.indexOf(r.id) >= 0){ const bd = el('span','badge','Start here'); h3.append(' ', bd); }
+    c.append(h3, el('p','',r.prompt));
+    const cb = el('button','btn'); cb.type = 'button';
+    c.append(cb); row.append(c);
+    const cells = {};
+    ['python','js',state.lang].forEach(lk => {
+      if(!lk){
+        const ph = el('div','cell'); ph.append(el('label','','New language'), el('div','empty','Choose a language in step 1.')); row.append(ph); return;
+      }
+      const cell = el('div','cell');
+      const lab = el('label','',NAMES[lk]); const id = 'ta-' + r.id + '-' + lk; lab.htmlFor = id;
+      const ta = el('textarea'); ta.id = id; ta.spellcheck = false; ta.autocapitalize = 'off'; ta.autocomplete = 'off';
+      ta.value = state.cells[cellKey(r.id, lk)] || '';
+      ta.addEventListener('input', () => { state.cells[cellKey(r.id, lk)] = ta.value; changed(); });
+      const ref = el('div','ref hidden');
+      const pre = el('pre'); pre.textContent = r.refs[lk]; pre.tabIndex = 0;
+      const self = el('div','self'); self.setAttribute('role','group'); self.setAttribute('aria-label','How did you do in ' + NAMES[lk] + '?');
+      [['m','Matched'],['c','Close'],['x','Missed']].forEach(([v, txt]) => {
+        const b = el('button','',txt); b.type = 'button'; b.dataset.v = v;
+        const k = cellKey(r.id, lk);
+        b.setAttribute('aria-pressed', String(state.self[k] === v));
+        b.addEventListener('click', () => {
+          state.self[k] = state.self[k] === v ? '' : v;
+          self.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(state.self[k] === x.dataset.v)));
+          changed();
+        });
+        self.append(b);
+      });
+      ref.append(pre, self);
+      cell.append(lab, ta, ref); row.append(cell); cells[lk] = ref;
+    });
+    const note = el('div','note hidden'); note.textContent = r.note; row.append(note);
+    const show = () => {
+      const on = !!state.checked[r.id];
+      Object.values(cells).forEach(x => x.classList.toggle('hidden', !on));
+      note.classList.toggle('hidden', !on);
+      cb.textContent = on ? 'Hide the answers' : 'Check this row';
+      cb.setAttribute('aria-expanded', String(on));
+    };
+    cb.addEventListener('click', () => { state.checked[r.id] = !state.checked[r.id]; show(); changed(); });
+    show();
+    g.append(row);
+  });
+  updateProgress();
+}
+function selfCount(lk){ return ROWS.filter(r => state.self[cellKey(r.id, lk)] === 'm').length; }
+function updateProgress(){
+  const p = $('progress');
+  const checked = ROWS.filter(r => state.checked[r.id]).length;
+  let s = 'Rows checked: ' + checked + ' of ' + ROWS.length + ' <span>· Matched: Python ' + selfCount('python') + ', JavaScript ' + selfCount('js');
+  if(state.lang) s += ', ' + NAMES[state.lang] + ' ' + selfCount(state.lang);
+  p.innerHTML = s + '</span>';
+}
+
+/* ---------- Step 4 ---------- */
+function renderReflect(){
+  const b = $('reflect'); b.textContent = '';
+  REFLECT.forEach(([id, q]) => {
+    const d = el('div','q'); const l = el('label','',q); l.htmlFor = id;
+    const t = el('textarea'); t.id = id; t.value = state.refl[id] || '';
+    t.addEventListener('input', () => { state.refl[id] = t.value; changed(); });
+    d.append(l, t); b.append(d);
+  });
+}
+
+/* ---------- Step 5 ---------- */
+function fence(s){ return '```\n' + s + '\n```'; }
+function buildMd(){
+  const L = state.lang;
+  const out = ['# Rosetta Grid: Python, JavaScript and ' + (L ? NAMES[L] : 'a new language'), ''];
+  if(L){
+    const {total, c} = counts(L);
+    out.push('## Example program', '', 'Of ' + total + ' lines in the ' + NAMES[L] + ' version, I marked ' + c[1] + ' as know it, ' + c[2] + ' as can guess, ' + c[3] + ' as no idea, and left ' + c[0] + ' unmarked.', '');
+  }
+  out.push('## Grid', '');
+  const lab = {m:'matched', c:'close', x:'missed'};
+  ROWS.forEach((r, i) => {
+    out.push('### ' + (i+1) + '. ' + r.concept, '');
+    ['python','js'].concat(L ? [L] : []).forEach(lk => {
+      const k = cellKey(r.id, lk), a = (state.cells[k] || '').trim();
+      out.push('**' + NAMES[lk] + '**' + (state.self[k] ? ' (' + lab[state.self[k]] + ')' : ''), '');
+      out.push(a ? fence(a) : '_No answer._', '');
+    });
+  });
+  out.push('## Reflection', '');
+  REFLECT.forEach(([id, q]) => { out.push('**' + q + '**', '', (state.refl[id] || '').trim() || '_No answer._', ''); });
+  return out.join('\n');
+}
+function updateMd(){ $('md').value = buildMd(); if(window.NL) NL.saveMd('rosetta', $('md').value); }
+
+$('copy').addEventListener('click', async () => {
+  const msg = $('copyMsg'); msg.textContent = '';
+  try{ await navigator.clipboard.writeText($('md').value); msg.textContent = 'Copied.'; }
+  catch(e){ $('md').focus(); $('md').select(); msg.textContent = 'Select the text below and copy it.'; }
+});
+let armed = false, armT = 0;
+$('reset').addEventListener('click', () => {
+  if(!armed){ armed = true; $('resetMsg').textContent = 'This clears everything you have typed. Press again to confirm.'; armT = setTimeout(() => { armed = false; $('resetMsg').textContent = ''; }, 6000); return; }
+  clearTimeout(armT); armed = false; $('resetMsg').textContent = '';
+  state = {v:1, lang:null, marks:{}, cells:{}, checked:{}, self:{}, refl:{}};
+  save(); renderAll();
+});
+
+function renderAll(){ renderLangs(); renderExample(); renderGrid(); renderReflect(); updateMd(); }
+function start(d){
+  if(d && d.v === 1) state = d; else loadLocal();
+  if(!state.lang && window.NL && NL.getLang() && (typeof NAMES==="undefined" || NAMES[NL.getLang()])) state.lang = NL.getLang();
+  renderAll();
+  if(hot && hot.snapshot) hot.snapshot(() => state);
+}
+if(hot && hot.ready) hot.ready(start); else start((hot && hot.data) || null);
+</script>
+</body>
+</html>

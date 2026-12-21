@@ -1,0 +1,64 @@
+WEBVTT
+
+00:00:00.300 --> 00:00:01.752
+This is Same Tiny Project.
+
+00:00:01.752 --> 00:00:07.673
+You'll build a very small program from an empty file, in a language you haven't used, one stage at a time.
+
+00:00:07.673 --> 00:00:11.415
+It shows you what you can already do, and what you have to look up.
+
+00:00:12.315 --> 00:00:14.845
+Start by choosing a project and a language.
+
+00:00:14.845 --> 00:00:21.317
+The page can't run Ruby, PHP, Java or Go, so you'll run your code somewhere else, and paste in what it prints.
+
+00:00:22.217 --> 00:00:24.035
+Before you write any code, plan it.
+
+00:00:24.035 --> 00:00:32.607
+Look at what the finished program prints, list the steps in your own words or in Python, and say which parts you expect to be easy, and which you'll need to look up.
+
+00:00:33.507 --> 00:00:35.165
+Then build it in five stages.
+
+00:00:35.165 --> 00:00:39.224
+Each stage says what to add, and exactly what the program should print.
+
+00:00:39.224 --> 00:00:44.771
+Write the code yourself, and run it after every stage, so any mistake is in the newest few lines.
+
+00:00:45.671 --> 00:00:48.424
+Paste what your program printed and press Compare.
+
+00:00:48.424 --> 00:00:51.674
+If it doesn't match, the page shows you which lines differ.
+
+00:00:51.674 --> 00:00:52.004
+Stuck?
+
+00:00:52.004 --> 00:00:56.465
+Open a hint first, then the Python version, and only then the reference solution.
+
+00:00:57.365 --> 00:01:01.123
+After each stage, write down what you got stuck on, or what you looked up.
+
+00:01:01.123 --> 00:01:03.509
+That list is the most useful thing you'll make.
+
+00:01:04.409 --> 00:01:05.656
+Stage six is optional.
+
+00:01:05.656 --> 00:01:11.833
+Once the program works, move the share calculation into a function, and check that the output hasn't changed.
+
+00:01:12.733 --> 00:01:17.192
+When you've finished, answer the reflection questions, and copy your work out as Markdown.
+
+00:01:18.092 --> 00:01:18.627
+That's it.
+
+00:01:18.627 --> 00:01:22.743
+Choose a project, start with an empty file, and build it one stage at a time.

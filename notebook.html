@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My notebook</title>
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body class="nl-page" data-nl-page="notebook">
+<header class="wrap">
+  <h1>My notebook</h1>
+  <p class="lead">Your answers from every activity, gathered into one Markdown document. Copy it into Moodle, a document or an issue, or download it as a file.</p>
+</header>
+<main class="wrap" style="padding-top:0">
+  <h2>What you have so far</h2>
+  <ul id="status" style="list-style:none;padding:0"></ul>
+  <h2>Your notebook</h2>
+  <div class="row">
+    <button class="btn primary" id="copy" type="button">Copy all</button>
+    <button class="btn" id="dl" type="button">Download .md file</button>
+    <button class="btn" id="refresh" type="button">Refresh</button>
+    <span class="msg" id="msg" role="status"></span>
+  </div>
+  <label for="out" class="small">Read-only combined notes. Edit the originals on each activity page.</label>
+  <textarea id="out" readonly rows="18"></textarea>
+  <h2>Clearing your work</h2>
+  <p class="small">Your answers live only in this browser. This removes all of them for every activity, including your chosen language. It cannot be undone, so download first.</p>
+  <div class="row"><button class="btn" id="clear" type="button">Clear everything</button></div>
+</main>
+<script src="js/site.js"></script>
+<script>
+(function(){
+  var ACT=NL.PAGES.filter(function(p){return p.act;});
+  function best(){
+    var out=[];
+    try{ for(var i=0;i<localStorage.length;i++){ var k=localStorage.key(i); if(k.indexOf('langquiz-best-')===0){ out.push({k:k,v:localStorage.getItem(k)}); } } }catch(e){}
+    return out;
+  }
+  function build(){
+    var lang=NL.getLang();
+    var parts=['# My notes: learning a new language','', lang?('Language: '+NL.LANG_NAMES[lang]):'Language: not chosen yet',''];
+    ACT.forEach(function(p){
+      if(NL.touched(p.id)){ parts.push('---',''); parts.push(NL.getMd(p.id)); parts.push(''); }
+    });
+    var b=best();
+    if(b.length){
+      parts.push('---','','## Name That Language: best scores','');
+      b.forEach(function(x){
+        var m=x.k.replace('langquiz-best-','').split('-');
+        parts.push('- Time '+m[0]+' s, '+m[1]+' questions, '+m[2]+' choices: '+x.v);
+      });
+      parts.push('');
+    }
+    if(parts.length<=4) parts.push('Nothing here yet. Start with the Rosetta Grid and your answers will appear on this page.');
+    return parts.join('\n');
+  }
+  function status(){
+    var ul=document.getElementById('status'); ul.textContent='';
+    ACT.forEach(function(p){
+      var li=document.createElement('li'); li.style.margin='4px 0';
+      var a=document.createElement('a'); a.href=p.file; a.textContent=p.n+'. '+p.title;
+      var s=document.createElement('span'); var t=NL.touched(p.id); s.className='status'+(t?' done':''); s.textContent=t?'started':'not started'; s.style.marginLeft='8px';
+      li.appendChild(a); li.appendChild(s); ul.appendChild(li);
+    });
+  }
+  function refresh(){ document.getElementById('out').value=build(); status(); }
+  refresh();
+  var msg=document.getElementById('msg');
+  function say(t){ msg.textContent=t; setTimeout(function(){ msg.textContent=''; },3000); }
+  document.getElementById('refresh').onclick=function(){ refresh(); say('Updated.'); };
+  document.getElementById('copy').onclick=function(){
+    var t=document.getElementById('out'); t.select();
+    var ok=false; try{ ok=document.execCommand('copy'); }catch(e){}
+    if(navigator.clipboard){ navigator.clipboard.writeText(t.value).then(function(){ say('Copied.'); },function(){ say(ok?'Copied.':'Select the text and copy it by hand.'); }); }
+    else say(ok?'Copied.':'Select the text and copy it by hand.');
+  };
+  document.getElementById('dl').onclick=function(){
+    var blob=new Blob([document.getElementById('out').value],{type:'text/markdown'});
+    var a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='my-language-notes.md'; document.body.appendChild(a); a.click(); a.remove(); say('Downloaded.');
+  };
+  document.getElementById('clear').onclick=function(){
+    if(confirm('Remove all your answers and your language choice from this browser?')){ NL.clearAll(); refresh(); NL.refreshChip(); NL.refreshTicks(); say('Cleared.'); }
+  };
+})();
+</script>
+</body>
+</html>

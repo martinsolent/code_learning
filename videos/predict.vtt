@@ -1,0 +1,61 @@
+WEBVTT
+
+00:00:00.300 --> 00:00:01.925
+This is Predict, Run, Explain.
+
+00:00:01.925 --> 00:00:08.644
+You'll look at short pieces of code in a language you haven't met, and predict what they'll print before you see the answer.
+
+00:00:08.644 --> 00:00:14.657
+It's a quick way to find out where your Python and JavaScript instincts carry over, and where they mislead you.
+
+00:00:15.557 --> 00:00:17.290
+Start by choosing a language.
+
+00:00:17.290 --> 00:00:18.843
+Each one has six snippets.
+
+00:00:19.743 --> 00:00:23.809
+Read the code, then type what you think it will print, and say how sure you are.
+
+00:00:23.809 --> 00:00:25.588
+If you want a nudge, open the hint.
+
+00:00:26.488 --> 00:00:29.986
+When you're ready, press Run it to see what the program really prints.
+
+00:00:29.986 --> 00:00:33.784
+Then mark whether your prediction matched, partly matched, or was different.
+
+00:00:34.684 --> 00:00:36.697
+Now explain the gap in your own words.
+
+00:00:36.697 --> 00:00:39.346
+What did you assume, and where did that come from?
+
+00:00:39.346 --> 00:00:42.683
+Once you've written it, press Show what to notice, and compare.
+
+00:00:42.683 --> 00:00:45.756
+If something surprised you, add it to your surprises list.
+
+00:00:46.656 --> 00:00:51.132
+If you're not sure where to start, ask yourself: What does this line remind me of?
+
+00:00:51.132 --> 00:00:52.443
+What type is each value?
+
+00:00:52.443 --> 00:00:54.681
+What would Python do here, or JavaScript?
+
+00:00:54.681 --> 00:00:57.301
+And is the language doing something I can't see?
+
+00:00:58.201 --> 00:01:04.047
+At the end, read through your surprises list, answer the reflection questions, and copy your work out as Markdown.
+
+00:01:04.947 --> 00:01:06.217
+That's all there is to it.
+
+00:01:06.217 --> 00:01:08.659
+Choose a language, and make your first prediction.

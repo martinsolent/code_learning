@@ -1,0 +1,1319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Same Tiny Project: build it again in a new language</title>
+<meta name="claude:search" content="A learning activity for programming students. Build the same tiny program, a bill splitter or a temperature table, in a language you haven't used, in five small stages. Each stage has a spec, the expected output, a paste-and-compare check, a hint, the Python version and a reference solution. Includes a stuck log, reflection questions and a Markdown export.">
+<style>
+:root{--bg:#f6f8fa;--card:#fff;--text:#1f2328;--muted:#59636e;--line:#d1d9e0;--accent:#0969da;--accent-bg:#ddf4ff;--ok:#1a7f37;--ok-bg:#dafbe1;--mid:#9a6700;--mid-bg:#fff8c5;--bad:#cf222e;--bad-bg:#ffebe9;--code-bg:#0d1117;--code-text:#e6edf3}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1117;--card:#151b23;--text:#e6edf3;--muted:#9198a1;--line:#3d444d;--accent:#4493f8;--accent-bg:#102a4c;--ok:#3fb950;--ok-bg:#0f2d1a;--mid:#d29922;--mid-bg:#2f2508;--bad:#f85149;--bad-bg:#3a1517;--code-bg:#010409}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,textarea:focus-visible,pre:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.wrap{max-width:900px;margin:0 auto;padding:20px 16px 64px}
+h1{font-size:1.9rem;line-height:1.2;margin:8px 0 6px}
+h2{font-size:1.25rem;margin:40px 0 4px}
+h3{font-size:1.05rem;margin:0 0 4px}
+.lead{font-size:1.08rem;color:var(--muted);margin:0 0 12px;max-width:70ch}
+.small{font-size:.9rem;color:var(--muted)}
+code{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:.92em}
+pre,textarea{font-family:ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:12px 0 0;padding:0;list-style:none;counter-reset:s}
+.steps li{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px;counter-increment:s}
+.steps li::before{content:counter(s);display:inline-block;width:1.6em;height:1.6em;line-height:1.6em;text-align:center;border-radius:50%;background:var(--accent);color:#fff;font-weight:700;font-size:.85rem;margin-right:8px}
+.choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:10px}
+.choice{text-align:left;background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:12px 14px}
+.choice:hover{border-color:var(--accent)}
+.choice[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-bg);box-shadow:inset 0 0 0 1px var(--accent)}
+.choice b{display:block}
+.choice span{color:var(--muted);font-size:.9rem}
+.rules{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 18px;margin-top:12px}
+.rules ul{margin:6px 0;padding-left:1.2rem}
+.rules li{margin:3px 0}
+.empty{background:var(--card);border:1px dashed var(--line);border-radius:10px;padding:16px;color:var(--muted);margin-top:12px}
+label.f{display:block;font-weight:600;margin:14px 0 4px}
+textarea{width:100%;padding:8px 10px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--text);font-size:15px;line-height:1.5}
+textarea.prose{font-family:inherit;font-size:1rem;min-height:80px;resize:vertical}
+textarea.one{font-family:inherit;font-size:1rem;min-height:52px;resize:vertical}
+textarea.code{min-height:200px;background:var(--code-bg);color:var(--code-text);border-color:#30363d;font-size:13.5px;white-space:pre;resize:vertical;tab-size:4}
+textarea.mono{min-height:96px;font-size:13.5px;resize:vertical}
+.btn{background:var(--card);border:1.5px solid var(--line);border-radius:8px;padding:7px 14px}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.stage{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px 16px;margin-top:16px}
+.stage.done{border-color:var(--ok)}
+.stage h3 .badge{font-size:.8rem;font-weight:600;color:var(--ok);margin-left:8px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-top:10px}
+.panel h4{padding:6px 12px;border-bottom:1px solid var(--line);font-size:.9rem;margin:0}
+.panel pre{margin:0;padding:10px 14px;background:var(--code-bg);color:var(--code-text);font-size:13.5px;line-height:1.55;overflow:auto}
+.panel pre.out{background:#111;color:#b6f0c1;border-left:4px solid var(--ok)}
+.hint{border-left:4px solid var(--mid);background:var(--mid-bg);padding:6px 12px;border-radius:0 8px 8px 0;margin-top:8px}
+.status{margin-top:10px;padding:8px 12px;border-radius:8px;border:1.5px solid var(--line);font-weight:600}
+.status.ok{background:var(--ok-bg);border-color:var(--ok)}
+.status.no{background:var(--bad-bg);border-color:var(--bad)}
+.status p{font-weight:400;margin:4px 0 0}
+table.diff{border-collapse:collapse;width:100%;margin-top:8px;font-size:13px;font-family:ui-monospace,Menlo,Consolas,monospace}
+table.diff th,table.diff td{border:1px solid var(--line);padding:3px 8px;text-align:left;white-space:pre}
+table.diff td.bad{background:var(--bad-bg)}
+table.diff td.good{background:var(--ok-bg)}
+.counts{margin-top:10px;color:var(--muted)}
+.counts b{color:var(--text)}
+.exp{min-height:200px;margin-top:8px;font-size:13px}
+.msg{margin-left:10px;color:var(--ok);font-weight:600}
+</style>
+<link rel="stylesheet" href="css/site.css">
+<script src="js/site.js"></script>
+</head>
+<body data-nl-page="project">
+<div class="wrap">
+
+<header>
+  <h1>Same Tiny Project</h1>
+  <p class="lead">Reading and porting get you a long way, but sooner or later you have to start with a blank file. This activity gives you a tiny project and asks you to build it from scratch in a language you haven't used, one small stage at a time, so you find out what you can already do and what you have to look up.</p>
+</header>
+
+<ol class="steps">
+  <li>Choose a project and a language</li>
+  <li>Plan it in your own words</li>
+  <li>Build it in stages</li>
+  <li>Compare and reflect</li>
+  <li>Copy your work out</li>
+</ol>
+
+<section aria-labelledby="s1">
+  <h2 id="s1">1. Choose</h2>
+  <p class="small" style="margin:0">Your work on each combination is kept separately, so you can build the other project afterwards, or the same one in another language.</p>
+  <div class="choices" id="projs"></div>
+  <div class="choices" id="langs"></div>
+  <div class="rules">
+    <h3 style="margin-top:6px">How it works</h3>
+    <ul>
+      <li>Each stage adds one thing to the program you already have, and says exactly what it should print. Stage 6 is optional: it moves part of your program into a function.</li>
+      <li>You write the code yourself. Searching the documentation is allowed and expected.</li>
+      <li>The page can't run Ruby, PHP, Java or Go, so run your code somewhere else and paste what it prints to check it.</li>
+      <li>Note what you looked up. That list is the most useful thing you'll make.</li>
+    </ul>
+  </div>
+</section>
+
+<section aria-labelledby="s2">
+  <h2 id="s2">2. Plan it</h2>
+  <div id="plan"></div>
+</section>
+
+<section aria-labelledby="s3">
+  <h2 id="s3">3. Build it in stages</h2>
+  <div id="stages"></div>
+</section>
+
+<section aria-labelledby="s4">
+  <h2 id="s4">4. Compare and reflect</h2>
+  <div id="refl"></div>
+</section>
+
+<section aria-labelledby="s5">
+  <h2 id="s5">5. Copy your work out</h2>
+  <p class="small" style="margin:0 0 6px">This gathers your plan, code, results and notes as Markdown that you can paste into Moodle, a document or a GitHub issue.</p>
+  <button class="btn primary" id="copy" type="button">Copy as Markdown</button><span class="msg" id="copyMsg" role="status"></span>
+  <textarea class="exp" id="md" readonly aria-label="Your work as Markdown"></textarea>
+  <p style="margin-top:20px"><button class="btn" id="reset" type="button">Start again</button> <span class="small" id="resetMsg"></span></p>
+</section>
+
+</div>
+
+<!-- Reference programs and expected output. Plain text, read by the script below. -->
+<script type="text/plain" data-p="bill" data-s="1" data-k="out">
+Bill splitter
+</script>
+<script type="text/plain" data-p="bill" data-s="1" data-k="py">
+print("Bill splitter")
+</script>
+<script type="text/plain" data-p="bill" data-s="1" data-k="js">
+console.log("Bill splitter");
+</script>
+<script type="text/plain" data-p="bill" data-s="1" data-k="ruby">
+puts "Bill splitter"
+</script>
+<script type="text/plain" data-p="bill" data-s="1" data-k="php">
+<?php
+echo "Bill splitter\n";
+</script>
+<script type="text/plain" data-p="bill" data-s="1" data-k="java">
+public class Main {
+    public static void main(String[] args) {
+        System.out.println("Bill splitter");
+    }
+}
+</script>
+<script type="text/plain" data-p="bill" data-s="1" data-k="go">
+package main
+
+import "fmt"
+
+func main() {
+    fmt.Println("Bill splitter")
+}
+</script>
+<script type="text/plain" data-p="bill" data-s="2" data-k="out">
+Bill splitter
+Bill: 64.80
+</script>
+<script type="text/plain" data-p="bill" data-s="2" data-k="py">
+print("Bill splitter")
+bill = 64.80
+print(f"Bill: {bill:.2f}")
+</script>
+<script type="text/plain" data-p="bill" data-s="2" data-k="js">
+console.log("Bill splitter");
+let bill = 64.80;
+console.log(`Bill: ${bill.toFixed(2)}`);
+</script>
+<script type="text/plain" data-p="bill" data-s="2" data-k="ruby">
+puts "Bill splitter"
+bill = 64.80
+puts format("Bill: %.2f", bill)
+</script>
+<script type="text/plain" data-p="bill" data-s="2" data-k="php">
+<?php
+echo "Bill splitter\n";
+$bill = 64.80;
+printf("Bill: %.2f\n", $bill);
+</script>
+<script type="text/plain" data-p="bill" data-s="2" data-k="java">
+public class Main {
+    public static void main(String[] args) {
+        System.out.println("Bill splitter");
+        double bill = 64.80;
+        System.out.printf("Bill: %.2f%n", bill);
+    }
+}
+</script>
+<script type="text/plain" data-p="bill" data-s="2" data-k="go">
+package main
+
+import "fmt"
+
+func main() {
+    fmt.Println("Bill splitter")
+    bill := 64.80
+    fmt.Printf("Bill: %.2f\n", bill)
+}
+</script>
+<script type="text/plain" data-p="bill" data-s="3" data-k="out">
+Bill splitter
+Bill: 64.80
+Tip: 6.48
+Total: 71.28
+</script>
+<script type="text/plain" data-p="bill" data-s="3" data-k="py">
+print("Bill splitter")
+bill = 64.80
+print(f"Bill: {bill:.2f}")
+tipPercent = 10.0
+tip = bill * tipPercent / 100
+total = bill + tip
+print(f"Tip: {tip:.2f}")
+print(f"Total: {total:.2f}")
+</script>
+<script type="text/plain" data-p="bill" data-s="3" data-k="js">
+console.log("Bill splitter");
+let bill = 64.80;
+console.log(`Bill: ${bill.toFixed(2)}`);
+let tipPercent = 10.0;
+let tip = bill * tipPercent / 100;
+let total = bill + tip;
+console.log(`Tip: ${tip.toFixed(2)}`);
+console.log(`Total: ${total.toFixed(2)}`);
+</script>
+<script type="text/plain" data-p="bill" data-s="3" data-k="ruby">
+puts "Bill splitter"
+bill = 64.80
+puts format("Bill: %.2f", bill)
+tipPercent = 10.0
+tip = bill * tipPercent / 100
+total = bill + tip
+puts format("Tip: %.2f", tip)
+puts format("Total: %.2f", total)
+</script>
+<script type="text/plain" data-p="bill" data-s="3" data-k="php">
+<?php
+echo "Bill splitter\n";
+$bill = 64.80;
+printf("Bill: %.2f\n", $bill);
+$tipPercent = 10.0;
+$tip = $bill * $tipPercent / 100;
+$total = $bill + $tip;
+printf("Tip: %.2f\n", $tip);
+printf("Total: %.2f\n", $total);
+</script>
+<script type="text/plain" data-p="bill" data-s="3" data-k="java">
+public class Main {
+    public static void main(String[] args) {
+        System.out.println("Bill splitter");
+        double bill = 64.80;
+        System.out.printf("Bill: %.2f%n", bill);
+        double tipPercent = 10.0;
+        double tip = bill * tipPercent / 100;
+        double total = bill + tip;
+        System.out.printf("Tip: %.2f%n", tip);
+        System.out.printf("Total: %.2f%n", total);
+    }
+}
+</script>
+<script type="text/plain" data-p="bill" data-s="3" data-k="go">
+package main
+
+import "fmt"
+
+func main() {
+    fmt.Println("Bill splitter")
+    bill := 64.80
+    fmt.Printf("Bill: %.2f\n", bill)
+    tipPercent := 10.0
+    tip := bill * tipPercent / 100
+    total := bill + tip
+    fmt.Printf("Tip: %.2f\n", tip)
+    fmt.Printf("Total: %.2f\n", total)
+}
+</script>
+<script type="text/plain" data-p="bill" data-s="4" data-k="out">
+Bill splitter
+Bill: 64.80
+Tip: 6.48
+Total: 71.28
+Each pays: 23.76
+</script>
+<script type="text/plain" data-p="bill" data-s="4" data-k="py">
+print("Bill splitter")
+bill = 64.80
+print(f"Bill: {bill:.2f}")
+tipPercent = 10.0
+tip = bill * tipPercent / 100
+total = bill + tip
+print(f"Tip: {tip:.2f}")
+print(f"Total: {total:.2f}")
+people = 3
+each = total / people
+print(f"Each pays: {each:.2f}")
+</script>
+<script type="text/plain" data-p="bill" data-s="4" data-k="js">
+console.log("Bill splitter");
+let bill = 64.80;
+console.log(`Bill: ${bill.toFixed(2)}`);
+let tipPercent = 10.0;
+let tip = bill * tipPercent / 100;
+let total = bill + tip;
+console.log(`Tip: ${tip.toFixed(2)}`);
+console.log(`Total: ${total.toFixed(2)}`);
+let people = 3;
+let each = total / people;
+console.log(`Each pays: ${each.toFixed(2)}`);
+</script>
+<script type="text/plain" data-p="bill" data-s="4" data-k="ruby">
+puts "Bill splitter"
+bill = 64.80
+puts format("Bill: %.2f", bill)
+tipPercent = 10.0
+tip = bill * tipPercent / 100
+total = bill + tip
+puts format("Tip: %.2f", tip)
+puts format("Total: %.2f", total)
+people = 3
+each = total / people
+puts format("Each pays: %.2f", each)
+</script>
+<script type="text/plain" data-p="bill" data-s="4" data-k="php">
+<?php
+echo "Bill splitter\n";
+$bill = 64.80;
+printf("Bill: %.2f\n", $bill);
+$tipPercent = 10.0;
+$tip = $bill * $tipPercent / 100;
+$total = $bill + $tip;
+printf("Tip: %.2f\n", $tip);
+printf("Total: %.2f\n", $total);
+$people = 3;
+$each = $total / $people;
+printf("Each pays: %.2f\n", $each);
+</script>
+<script type="text/plain" data-p="bill" data-s="4" data-k="java">
+public class Main {
+    public static void main(String[] args) {
+        System.out.println("Bill splitter");
+        double bill = 64.80;
+        System.out.printf("Bill: %.2f%n", bill);
+        double tipPercent = 10.0;
+        double tip = bill * tipPercent / 100;
+        double total = bill + tip;
+        System.out.printf("Tip: %.2f%n", tip);
+        System.out.printf("Total: %.2f%n", total);
+        int people = 3;
+        double each = total / people;
+        System.out.printf("Each pays: %.2f%n", each);
+    }
+}
+</script>
+<script type="text/plain" data-p="bill" data-s="4" data-k="go">
+package main
+
+import "fmt"
+
+func main() {
+    fmt.Println("Bill splitter")
+    bill := 64.80
+    fmt.Printf("Bill: %.2f\n", bill)
+    tipPercent := 10.0
+    tip := bill * tipPercent / 100
+    total := bill + tip
+    fmt.Printf("Tip: %.2f\n", tip)
+    fmt.Printf("Total: %.2f\n", total)
+    people := 3
+    each := total / float64(people)
+    fmt.Printf("Each pays: %.2f\n", each)
+}
+</script>
+<script type="text/plain" data-p="bill" data-s="5" data-k="out">
+Bill splitter
+Bill: 64.80
+Tip: 6.48
+Total: 71.28
+Each pays: 23.76
+That's a big night out.
+</script>
+<script type="text/plain" data-p="bill" data-s="5" data-k="py">
+print("Bill splitter")
+bill = 64.80
+print(f"Bill: {bill:.2f}")
+tipPercent = 10.0
+tip = bill * tipPercent / 100
+total = bill + tip
+print(f"Tip: {tip:.2f}")
+print(f"Total: {total:.2f}")
+people = 3
+each = total / people
+print(f"Each pays: {each:.2f}")
+if each > 20:
+    print("That's a big night out.")
+</script>
+<script type="text/plain" data-p="bill" data-s="5" data-k="js">
+console.log("Bill splitter");
+let bill = 64.80;
+console.log(`Bill: ${bill.toFixed(2)}`);
+let tipPercent = 10.0;
+let tip = bill * tipPercent / 100;
+let total = bill + tip;
+console.log(`Tip: ${tip.toFixed(2)}`);
+console.log(`Total: ${total.toFixed(2)}`);
+let people = 3;
+let each = total / people;
+console.log(`Each pays: ${each.toFixed(2)}`);
+if (each > 20) {
+    console.log("That's a big night out.");
+}
+</script>
+<script type="text/plain" data-p="bill" data-s="5" data-k="ruby">
+puts "Bill splitter"
+bill = 64.80
+puts format("Bill: %.2f", bill)
+tipPercent = 10.0
+tip = bill * tipPercent / 100
+total = bill + tip
+puts format("Tip: %.2f", tip)
+puts format("Total: %.2f", total)
+people = 3
+each = total / people
+puts format("Each pays: %.2f", each)
+if each > 20
+    puts "That's a big night out."
+end
+</script>
+<script type="text/plain" data-p="bill" data-s="5" data-k="php">
+<?php
+echo "Bill splitter\n";
+$bill = 64.80;
+printf("Bill: %.2f\n", $bill);
+$tipPercent = 10.0;
+$tip = $bill * $tipPercent / 100;
+$total = $bill + $tip;
+printf("Tip: %.2f\n", $tip);
+printf("Total: %.2f\n", $total);
+$people = 3;
+$each = $total / $people;
+printf("Each pays: %.2f\n", $each);
+if ($each > 20) {
+    echo "That's a big night out.\n";
+}
+</script>
+<script type="text/plain" data-p="bill" data-s="5" data-k="java">
+public class Main {
+    public static void main(String[] args) {
+        System.out.println("Bill splitter");
+        double bill = 64.80;
+        System.out.printf("Bill: %.2f%n", bill);
+        double tipPercent = 10.0;
+        double tip = bill * tipPercent / 100;
+        double total = bill + tip;
+        System.out.printf("Tip: %.2f%n", tip);
+        System.out.printf("Total: %.2f%n", total);
+        int people = 3;
+        double each = total / people;
+        System.out.printf("Each pays: %.2f%n", each);
+        if (each > 20) {
+            System.out.println("That's a big night out.");
+        }
+    }
+}
+</script>
+<script type="text/plain" data-p="bill" data-s="5" data-k="go">
+package main
+
+import "fmt"
+
+func main() {
+    fmt.Println("Bill splitter")
+    bill := 64.80
+    fmt.Printf("Bill: %.2f\n", bill)
+    tipPercent := 10.0
+    tip := bill * tipPercent / 100
+    total := bill + tip
+    fmt.Printf("Tip: %.2f\n", tip)
+    fmt.Printf("Total: %.2f\n", total)
+    people := 3
+    each := total / float64(people)
+    fmt.Printf("Each pays: %.2f\n", each)
+    if each > 20 {
+        fmt.Println("That's a big night out.")
+    }
+}
+</script>
+<script type="text/plain" data-p="bill" data-s="6" data-k="out">
+Bill splitter
+Bill: 64.80
+Tip: 6.48
+Total: 71.28
+Each pays: 23.76
+That's a big night out.
+</script>
+<script type="text/plain" data-p="bill" data-s="6" data-k="py">
+def each_share(bill, tip_percent, people):
+    tip = bill * tip_percent / 100
+    return (bill + tip) / people
+
+print("Bill splitter")
+bill = 64.80
+print(f"Bill: {bill:.2f}")
+tip_percent = 10.0
+tip = bill * tip_percent / 100
+total = bill + tip
+print(f"Tip: {tip:.2f}")
+print(f"Total: {total:.2f}")
+each = each_share(bill, tip_percent, 3)
+print(f"Each pays: {each:.2f}")
+if each > 20:
+    print("That's a big night out.")
+</script>
+<script type="text/plain" data-p="bill" data-s="6" data-k="ruby">
+def each_share(bill, tip_percent, people)
+  tip = bill * tip_percent / 100
+  (bill + tip) / people
+end
+
+puts "Bill splitter"
+bill = 64.80
+puts format("Bill: %.2f", bill)
+tip_percent = 10.0
+tip = bill * tip_percent / 100
+total = bill + tip
+puts format("Tip: %.2f", tip)
+puts format("Total: %.2f", total)
+each = each_share(bill, tip_percent, 3)
+puts format("Each pays: %.2f", each)
+if each > 20
+    puts "That's a big night out."
+end
+</script>
+<script type="text/plain" data-p="bill" data-s="6" data-k="php">
+<?php
+function eachShare($bill, $tipPercent, $people) {
+    $tip = $bill * $tipPercent / 100;
+    return ($bill + $tip) / $people;
+}
+
+echo "Bill splitter\n";
+$bill = 64.80;
+printf("Bill: %.2f\n", $bill);
+$tipPercent = 10.0;
+$tip = $bill * $tipPercent / 100;
+$total = $bill + $tip;
+printf("Tip: %.2f\n", $tip);
+printf("Total: %.2f\n", $total);
+$each = eachShare($bill, $tipPercent, 3);
+printf("Each pays: %.2f\n", $each);
+if ($each > 20) {
+    echo "That's a big night out.\n";
+}
+</script>
+<script type="text/plain" data-p="bill" data-s="6" data-k="java">
+public class Main {
+    static double eachShare(double bill, double tipPercent, int people) {
+        double tip = bill * tipPercent / 100;
+        return (bill + tip) / people;
+    }
+
+    public static void main(String[] args) {
+        System.out.println("Bill splitter");
+        double bill = 64.80;
+        System.out.printf("Bill: %.2f%n", bill);
+        double tipPercent = 10.0;
+        double tip = bill * tipPercent / 100;
+        double total = bill + tip;
+        System.out.printf("Tip: %.2f%n", tip);
+        System.out.printf("Total: %.2f%n", total);
+        double each = eachShare(bill, tipPercent, 3);
+        System.out.printf("Each pays: %.2f%n", each);
+        if (each > 20) {
+            System.out.println("That's a big night out.");
+        }
+    }
+}
+</script>
+<script type="text/plain" data-p="bill" data-s="6" data-k="go">
+package main
+
+import "fmt"
+
+func eachShare(bill, tipPercent float64, people int) float64 {
+    tip := bill * tipPercent / 100
+    return (bill + tip) / float64(people)
+}
+
+func main() {
+    fmt.Println("Bill splitter")
+    bill := 64.80
+    fmt.Printf("Bill: %.2f\n", bill)
+    tipPercent := 10.0
+    tip := bill * tipPercent / 100
+    total := bill + tip
+    fmt.Printf("Tip: %.2f\n", tip)
+    fmt.Printf("Total: %.2f\n", total)
+    each := eachShare(bill, tipPercent, 3)
+    fmt.Printf("Each pays: %.2f\n", each)
+    if each > 20 {
+        fmt.Println("That's a big night out.")
+    }
+}
+</script>
+<script type="text/plain" data-p="temp" data-s="1" data-k="out">
+Celsius to Fahrenheit
+</script>
+<script type="text/plain" data-p="temp" data-s="1" data-k="py">
+print("Celsius to Fahrenheit")
+</script>
+<script type="text/plain" data-p="temp" data-s="1" data-k="js">
+console.log("Celsius to Fahrenheit");
+</script>
+<script type="text/plain" data-p="temp" data-s="1" data-k="ruby">
+puts "Celsius to Fahrenheit"
+</script>
+<script type="text/plain" data-p="temp" data-s="1" data-k="php">
+<?php
+echo "Celsius to Fahrenheit\n";
+</script>
+<script type="text/plain" data-p="temp" data-s="1" data-k="java">
+public class Main {
+    public static void main(String[] args) {
+        System.out.println("Celsius to Fahrenheit");
+    }
+}
+</script>
+<script type="text/plain" data-p="temp" data-s="1" data-k="go">
+package main
+
+import "fmt"
+
+func main() {
+    fmt.Println("Celsius to Fahrenheit")
+}
+</script>
+<script type="text/plain" data-p="temp" data-s="2" data-k="out">
+Celsius to Fahrenheit
+0C = 32.0F
+</script>
+<script type="text/plain" data-p="temp" data-s="2" data-k="py">
+print("Celsius to Fahrenheit")
+c = 0
+f = c * 9.0 / 5 + 32
+print(f"{c}C = {f:.1f}F")
+</script>
+<script type="text/plain" data-p="temp" data-s="2" data-k="js">
+console.log("Celsius to Fahrenheit");
+let c = 0;
+let f = c * 9.0 / 5 + 32;
+console.log(`${c}C = ${f.toFixed(1)}F`);
+</script>
+<script type="text/plain" data-p="temp" data-s="2" data-k="ruby">
+puts "Celsius to Fahrenheit"
+c = 0
+f = c * 9.0 / 5 + 32
+puts format("%dC = %.1fF", c, f)
+</script>
+<script type="text/plain" data-p="temp" data-s="2" data-k="php">
+<?php
+echo "Celsius to Fahrenheit\n";
+$c = 0;
+$f = $c * 9.0 / 5 + 32;
+printf("%dC = %.1fF\n", $c, $f);
+</script>
+<script type="text/plain" data-p="temp" data-s="2" data-k="java">
+public class Main {
+    public static void main(String[] args) {
+        System.out.println("Celsius to Fahrenheit");
+        int c = 0;
+        double f = c * 9.0 / 5 + 32;
+        System.out.printf("%dC = %.1fF%n", c, f);
+    }
+}
+</script>
+<script type="text/plain" data-p="temp" data-s="2" data-k="go">
+package main
+
+import "fmt"
+
+func main() {
+    fmt.Println("Celsius to Fahrenheit")
+    c := 0
+    f := float64(c)*9/5 + 32
+    fmt.Printf("%dC = %.1fF\n", c, f)
+}
+</script>
+<script type="text/plain" data-p="temp" data-s="3" data-k="out">
+Celsius to Fahrenheit
+0C = 32.0F
+10C = 50.0F
+20C = 68.0F
+30C = 86.0F
+40C = 104.0F
+</script>
+<script type="text/plain" data-p="temp" data-s="3" data-k="py">
+print("Celsius to Fahrenheit")
+for c in [0, 10, 20, 30, 40]:
+    f = c * 9.0 / 5 + 32
+    print(f"{c}C = {f:.1f}F")
+</script>
+<script type="text/plain" data-p="temp" data-s="3" data-k="js">
+console.log("Celsius to Fahrenheit");
+for (const c of [0, 10, 20, 30, 40]) {
+    let f = c * 9.0 / 5 + 32;
+    console.log(`${c}C = ${f.toFixed(1)}F`);
+}
+</script>
+<script type="text/plain" data-p="temp" data-s="3" data-k="ruby">
+puts "Celsius to Fahrenheit"
+[0, 10, 20, 30, 40].each do |c|
+    f = c * 9.0 / 5 + 32
+    puts format("%dC = %.1fF", c, f)
+end
+</script>
+<script type="text/plain" data-p="temp" data-s="3" data-k="php">
+<?php
+echo "Celsius to Fahrenheit\n";
+foreach ([0, 10, 20, 30, 40] as $c) {
+    $f = $c * 9.0 / 5 + 32;
+    printf("%dC = %.1fF\n", $c, $f);
+}
+</script>
+<script type="text/plain" data-p="temp" data-s="3" data-k="java">
+public class Main {
+    public static void main(String[] args) {
+        System.out.println("Celsius to Fahrenheit");
+        for (int c : new int[]{0, 10, 20, 30, 40}) {
+            double f = c * 9.0 / 5 + 32;
+            System.out.printf("%dC = %.1fF%n", c, f);
+        }
+    }
+}
+</script>
+<script type="text/plain" data-p="temp" data-s="3" data-k="go">
+package main
+
+import "fmt"
+
+func main() {
+    fmt.Println("Celsius to Fahrenheit")
+    for _, c := range []int{0, 10, 20, 30, 40} {
+        f := float64(c)*9/5 + 32
+        fmt.Printf("%dC = %.1fF\n", c, f)
+    }
+}
+</script>
+<script type="text/plain" data-p="temp" data-s="4" data-k="out">
+Celsius to Fahrenheit
+0C = 32.0F
+10C = 50.0F
+20C = 68.0F
+30C = 86.0F (hot)
+40C = 104.0F (hot)
+</script>
+<script type="text/plain" data-p="temp" data-s="4" data-k="py">
+print("Celsius to Fahrenheit")
+for c in [0, 10, 20, 30, 40]:
+    f = c * 9.0 / 5 + 32
+    line = f"{c}C = {f:.1f}F"
+    if c >= 30:
+        line += " (hot)"
+    print(line)
+</script>
+<script type="text/plain" data-p="temp" data-s="4" data-k="js">
+console.log("Celsius to Fahrenheit");
+for (const c of [0, 10, 20, 30, 40]) {
+    let f = c * 9.0 / 5 + 32;
+    let line = `${c}C = ${f.toFixed(1)}F`;
+    if (c >= 30) {
+        line += " (hot)";
+    }
+    console.log(line);
+}
+</script>
+<script type="text/plain" data-p="temp" data-s="4" data-k="ruby">
+puts "Celsius to Fahrenheit"
+[0, 10, 20, 30, 40].each do |c|
+    f = c * 9.0 / 5 + 32
+    line = format("%dC = %.1fF", c, f)
+    if c >= 30
+        line += " (hot)"
+    end
+    puts line
+end
+</script>
+<script type="text/plain" data-p="temp" data-s="4" data-k="php">
+<?php
+echo "Celsius to Fahrenheit\n";
+foreach ([0, 10, 20, 30, 40] as $c) {
+    $f = $c * 9.0 / 5 + 32;
+    $line = sprintf("%dC = %.1fF", $c, $f);
+    if ($c >= 30) {
+        $line .= " (hot)";
+    }
+    echo $line . "\n";
+}
+</script>
+<script type="text/plain" data-p="temp" data-s="4" data-k="java">
+public class Main {
+    public static void main(String[] args) {
+        System.out.println("Celsius to Fahrenheit");
+        for (int c : new int[]{0, 10, 20, 30, 40}) {
+            double f = c * 9.0 / 5 + 32;
+            String line = String.format("%dC = %.1fF", c, f);
+            if (c >= 30) {
+                line += " (hot)";
+            }
+            System.out.println(line);
+        }
+    }
+}
+</script>
+<script type="text/plain" data-p="temp" data-s="4" data-k="go">
+package main
+
+import "fmt"
+
+func main() {
+    fmt.Println("Celsius to Fahrenheit")
+    for _, c := range []int{0, 10, 20, 30, 40} {
+        f := float64(c)*9/5 + 32
+        line := fmt.Sprintf("%dC = %.1fF", c, f)
+        if c >= 30 {
+            line += " (hot)"
+        }
+        fmt.Println(line)
+    }
+}
+</script>
+<script type="text/plain" data-p="temp" data-s="5" data-k="out">
+Celsius to Fahrenheit
+0C = 32.0F
+10C = 50.0F
+20C = 68.0F
+30C = 86.0F (hot)
+40C = 104.0F (hot)
+Hottest: 40C
+</script>
+<script type="text/plain" data-p="temp" data-s="5" data-k="py">
+print("Celsius to Fahrenheit")
+hottest = 0
+for c in [0, 10, 20, 30, 40]:
+    f = c * 9.0 / 5 + 32
+    line = f"{c}C = {f:.1f}F"
+    if c >= 30:
+        line += " (hot)"
+    print(line)
+    if c > hottest:
+        hottest = c
+print(f"Hottest: {hottest}C")
+</script>
+<script type="text/plain" data-p="temp" data-s="5" data-k="js">
+console.log("Celsius to Fahrenheit");
+let hottest = 0;
+for (const c of [0, 10, 20, 30, 40]) {
+    let f = c * 9.0 / 5 + 32;
+    let line = `${c}C = ${f.toFixed(1)}F`;
+    if (c >= 30) {
+        line += " (hot)";
+    }
+    console.log(line);
+    if (c > hottest) {
+        hottest = c;
+    }
+}
+console.log(`Hottest: ${hottest}C`);
+</script>
+<script type="text/plain" data-p="temp" data-s="5" data-k="ruby">
+puts "Celsius to Fahrenheit"
+hottest = 0
+[0, 10, 20, 30, 40].each do |c|
+    f = c * 9.0 / 5 + 32
+    line = format("%dC = %.1fF", c, f)
+    if c >= 30
+        line += " (hot)"
+    end
+    puts line
+    if c > hottest
+        hottest = c
+    end
+end
+puts "Hottest: #{hottest}C"
+</script>
+<script type="text/plain" data-p="temp" data-s="5" data-k="php">
+<?php
+echo "Celsius to Fahrenheit\n";
+$hottest = 0;
+foreach ([0, 10, 20, 30, 40] as $c) {
+    $f = $c * 9.0 / 5 + 32;
+    $line = sprintf("%dC = %.1fF", $c, $f);
+    if ($c >= 30) {
+        $line .= " (hot)";
+    }
+    echo $line . "\n";
+    if ($c > $hottest) {
+        $hottest = $c;
+    }
+}
+echo "Hottest: " . $hottest . "C\n";
+</script>
+<script type="text/plain" data-p="temp" data-s="5" data-k="java">
+public class Main {
+    public static void main(String[] args) {
+        System.out.println("Celsius to Fahrenheit");
+        int hottest = 0;
+        for (int c : new int[]{0, 10, 20, 30, 40}) {
+            double f = c * 9.0 / 5 + 32;
+            String line = String.format("%dC = %.1fF", c, f);
+            if (c >= 30) {
+                line += " (hot)";
+            }
+            System.out.println(line);
+            if (c > hottest) {
+                hottest = c;
+            }
+        }
+        System.out.println("Hottest: " + hottest + "C");
+    }
+}
+</script>
+<script type="text/plain" data-p="temp" data-s="5" data-k="go">
+package main
+
+import "fmt"
+
+func main() {
+    fmt.Println("Celsius to Fahrenheit")
+    hottest := 0
+    for _, c := range []int{0, 10, 20, 30, 40} {
+        f := float64(c)*9/5 + 32
+        line := fmt.Sprintf("%dC = %.1fF", c, f)
+        if c >= 30 {
+            line += " (hot)"
+        }
+        fmt.Println(line)
+        if c > hottest {
+            hottest = c
+        }
+    }
+    fmt.Printf("Hottest: %dC\n", hottest)
+}
+</script>
+<script type="text/plain" data-p="temp" data-s="6" data-k="out">
+Celsius to Fahrenheit
+0C = 32.0F
+10C = 50.0F
+20C = 68.0F
+30C = 86.0F (hot)
+40C = 104.0F (hot)
+Hottest: 40C
+</script>
+<script type="text/plain" data-p="temp" data-s="6" data-k="py">
+def to_fahrenheit(c):
+    return c * 9.0 / 5 + 32
+
+print("Celsius to Fahrenheit")
+hottest = 0
+for c in [0, 10, 20, 30, 40]:
+    f = to_fahrenheit(c)
+    line = f"{c}C = {f:.1f}F"
+    if c >= 30:
+        line += " (hot)"
+    print(line)
+    if c > hottest:
+        hottest = c
+print(f"Hottest: {hottest}C")
+</script>
+<script type="text/plain" data-p="temp" data-s="6" data-k="ruby">
+def to_fahrenheit(c)
+  c * 9.0 / 5 + 32
+end
+
+puts "Celsius to Fahrenheit"
+hottest = 0
+[0, 10, 20, 30, 40].each do |c|
+    f = to_fahrenheit(c)
+    line = format("%dC = %.1fF", c, f)
+    if c >= 30
+        line += " (hot)"
+    end
+    puts line
+    if c > hottest
+        hottest = c
+    end
+end
+puts "Hottest: #{hottest}C"
+</script>
+<script type="text/plain" data-p="temp" data-s="6" data-k="php">
+<?php
+function toFahrenheit($c) {
+    return $c * 9.0 / 5 + 32;
+}
+
+echo "Celsius to Fahrenheit\n";
+$hottest = 0;
+foreach ([0, 10, 20, 30, 40] as $c) {
+    $f = toFahrenheit($c);
+    $line = sprintf("%dC = %.1fF", $c, $f);
+    if ($c >= 30) {
+        $line .= " (hot)";
+    }
+    echo $line . "\n";
+    if ($c > $hottest) {
+        $hottest = $c;
+    }
+}
+echo "Hottest: " . $hottest . "C\n";
+</script>
+<script type="text/plain" data-p="temp" data-s="6" data-k="java">
+public class Main {
+    static double toFahrenheit(int c) {
+        return c * 9.0 / 5 + 32;
+    }
+
+    public static void main(String[] args) {
+        System.out.println("Celsius to Fahrenheit");
+        int hottest = 0;
+        for (int c : new int[]{0, 10, 20, 30, 40}) {
+            double f = toFahrenheit(c);
+            String line = String.format("%dC = %.1fF", c, f);
+            if (c >= 30) {
+                line += " (hot)";
+            }
+            System.out.println(line);
+            if (c > hottest) {
+                hottest = c;
+            }
+        }
+        System.out.println("Hottest: " + hottest + "C");
+    }
+}
+</script>
+<script type="text/plain" data-p="temp" data-s="6" data-k="go">
+package main
+
+import "fmt"
+
+func toFahrenheit(c int) float64 {
+    return float64(c)*9/5 + 32
+}
+
+func main() {
+    fmt.Println("Celsius to Fahrenheit")
+    hottest := 0
+    for _, c := range []int{0, 10, 20, 30, 40} {
+        f := toFahrenheit(c)
+        line := fmt.Sprintf("%dC = %.1fF", c, f)
+        if c >= 30 {
+            line += " (hot)"
+        }
+        fmt.Println(line)
+        if c > hottest {
+            hottest = c
+        }
+    }
+    fmt.Printf("Hottest: %dC\n", hottest)
+}
+</script>
+
+<script>
+/* ---------- Content ---------- */
+const NAMES = {py:'Python', ruby:'Ruby', php:'PHP', java:'Java', go:'Go'};
+const LANGS = [
+  {id:'ruby', blurb:'Reads a lot like Python, with end instead of indentation.'},
+  {id:'php',  blurb:'Variables start with $, and it mixes with HTML.'},
+  {id:'java', blurb:'Everything sits in a class, and types are written out.'},
+  {id:'go',   blurb:'Small and typed, with no classes.'}
+];
+const H = (r,p,j,g) => ({ruby:r, php:p, java:j, go:g});
+const PROJECTS = [
+ {id:'bill', title:'Bill splitter', blurb:'Works out a tip and splits a bill between friends.',
+  finalPrompt:'The finished program prints a title, the bill, the tip, the total, what each person pays, and a message when the share is high.',
+  stages:[
+   {title:'Say hello', spec:'Print the title Bill splitter.',
+    hint:H('puts prints a line.',
+           'Start the file with <?php, then echo "text\\n"; prints a line. PHP does not add the new line for you.',
+           'Everything sits in a class with a main method. System.out.println prints a line.',
+           'Start with package main, then import "fmt", then a main function. fmt.Println prints a line.')},
+   {title:'Store the bill', spec:'Store the bill, 64.80, in a variable and print it to two decimal places.',
+    hint:H('No type needed. format with %.2f gives two decimal places, the same idea as :.2f in Python.',
+           'Variables start with $. printf with %.2f gives two decimal places, and you add \\n yourself.',
+           'Say the type when you create the variable: double bill = 64.80; Then printf with %.2f and %n.',
+           'bill := 64.80 makes the variable and works out its type. Printf with %.2f, and add \\n yourself.')},
+   {title:'Tip and total', spec:'Add a tip percentage of 10. Work out the tip and the total, and print both to two decimal places.',
+    hint:H('The sums are the same as in Python.',
+           'The sums are the same as in Python, with a $ on every variable.',
+           'Every new variable needs a type. Use double for the decimal ones.',
+           'Both sides of a sum have to be the same type in Go, so keep the percentage a decimal too.')},
+   {title:'Split it', spec:'Add the number of people, 3. Work out what each person pays and print it.',
+    hint:H('A decimal divided by a whole number gives a decimal.',
+           'A decimal divided by a whole number gives a decimal.',
+           'A double divided by an int is fine. Java turns the int into a double for you.',
+           'Go won\'t mix types in a sum. Convert the whole number first with float64(people).')},
+   {title:'Add a rule', spec:'If each person pays more than 20, print That\'s a big night out.',
+    hint:H('if needs no brackets and finishes with end.',
+           'Brackets round the test, braces round the block.',
+           'Brackets round the test, braces round the block.',
+           'No brackets round the test, but the braces are required.')}
+   ,{title:'Wrap it in a function', optional:true, spec:'Optional. Move the share calculation into a function that takes the bill, the tip percentage and the number of people, and returns what each person pays. Call it to get each. The output stays exactly the same.',
+    hint:H('def name(arguments) ... end. The last value in a method is returned, so you may not need the word return.',
+           'function name($a, $b, $c) { return ...; } defines it, and name(...) calls it.',
+           'A function is a static method inside the class, next to main: static double name(double bill, double tipPercent, int people) { ... }',
+           'func name(bill, tipPercent float64, people int) float64 { ... } sits outside main. Convert people with float64(people) in the sum.')}
+  ]},
+ {id:'temp', title:'Temperature table', blurb:'Converts Celsius to Fahrenheit and flags the hot ones.',
+  finalPrompt:'The finished program prints a title, a line for each temperature with (hot) on the warm ones, and the hottest temperature at the end.',
+  stages:[
+   {title:'Say hello', spec:'Print the title Celsius to Fahrenheit.',
+    hint:H('puts prints a line.',
+           'Start the file with <?php, then echo "text\\n"; prints a line. PHP does not add the new line for you.',
+           'Everything sits in a class with a main method. System.out.println prints a line.',
+           'Start with package main, then import "fmt", then a main function. fmt.Println prints a line.')},
+   {title:'One conversion', spec:'Convert 0 degrees Celsius to Fahrenheit (multiply by 9, divide by 5, add 32) and print the result in the form 0C = 32.0F, with one decimal place on the Fahrenheit number.',
+    hint:H('Whole numbers divide as whole numbers in Ruby, so write 9.0 to keep the sum a decimal.',
+           'Write 9.0 so the sum stays a decimal. printf takes %d for a whole number and %.1f for one decimal place.',
+           'int c = 0; double f = c * 9.0 / 5 + 32; Then printf with %d and %.1f.',
+           'Convert c first with float64(c). Printf takes %d for a whole number and %.1f for one decimal place.')},
+   {title:'Loop it', spec:'Replace the single conversion with a loop over 0, 10, 20, 30 and 40, printing each one.',
+    hint:H('Put the numbers in square brackets, then call .each do |c| ... end on the list.',
+           'foreach ([0, 10, 20, 30, 40] as $c) { ... } goes through the list.',
+           'for (int c : new int[]{0, 10, 20, 30, 40}) { ... } goes through the list.',
+           'for _, c := range []int{0, 10, 20, 30, 40} { ... } goes through the list.')},
+   {title:'Flag the hot ones', spec:'Add (hot) to the end of any line where the temperature is 30 or more.',
+    hint:H('Build the text in a variable first, then add to it with += when it is hot, then print it.',
+           'Build the text with sprintf, add to it with .= when it is hot, then echo it.',
+           'String.format builds text without printing it. Then line += " (hot)" when it is hot.',
+           'fmt.Sprintf builds text without printing it. Then line += " (hot)" when it is hot.')},
+   {title:'Find the hottest', spec:'Keep track of the hottest temperature inside the loop and print it at the end as Hottest: 40C.',
+    hint:H('Set hottest = 0 before the loop, and update it inside the loop when c is bigger.',
+           'Set $hottest = 0 before the loop, and update it inside the loop when $c is bigger.',
+           'int hottest = 0; before the loop, and update it inside when c is bigger.',
+           'hottest := 0 before the loop, update it inside, and print it after the loop with %d.')}
+   ,{title:'Wrap it in a function', optional:true, spec:'Optional. Move the conversion into a function that takes a Celsius number and returns the Fahrenheit number. Call it inside the loop. The output stays exactly the same.',
+    hint:H('def name(c) ... end. The last value in a method is returned, so you may not need the word return.',
+           'function name($c) { return ...; } defines it, and name($c) calls it.',
+           'A function is a static method inside the class, next to main: static double name(int c) { ... }',
+           'func name(c int) float64 { ... } sits outside main. Convert c with float64(c) in the sum.')}
+  ]}
+];
+const CODE = {};
+document.querySelectorAll('script[type="text/plain"]').forEach(s => {
+  const k = s.dataset.p + '|' + s.dataset.s + '|' + s.dataset.k;
+  CODE[k] = s.textContent.replace(/^\n/, '').replace(/\s+$/, '');
+});
+const REFLECT = [
+  ['r1','Which stages went smoothly, and why? Say what you already knew that carried over.'],
+  ['r2','Which stage was hardest? Say what you had to find out, and where you found it.'],
+  ['r3','Put your finished program next to the Python version. Which lines look most different, and which look almost the same?'],
+  ['r4','If you built this in a third language tomorrow, what would you do the same, and what would you do differently?']
+];
+
+/* ---------- State ---------- */
+const KEY = 'same-tiny-project-v1';
+let state = {v:1, proj:null, lang:null, w:{}, refl:{}};
+const $ = id => document.getElementById(id);
+const hot = window.claude && window.claude.hot;
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){} }
+function loadLocal(){ try{ const d = JSON.parse(localStorage.getItem(KEY) || 'null'); if(d && d.v === 1) state = d; }catch(e){} }
+function changed(){ save(); updateMd(); }
+function el(tag, cls, text){ const e = document.createElement(tag); if(cls) e.className = cls; if(text !== undefined) e.textContent = text; return e; }
+const ready = () => state.proj && state.lang;
+const proj = () => PROJECTS.find(p => p.id === state.proj);
+function key(){ return state.proj + '/' + state.lang; }
+function W(){
+  if(!state.w[key()]) state.w[key()] = {steps:'', easy:'', find:'', st:[0,1,2,3,4,5].map(() => ({code:'', pasted:'', res:null, hint:false, py:false, ref:false, stuck:''}))};
+  return state.w[key()];
+}
+
+/* ---------- Comparing output ---------- */
+function norm(s){ return String(s).replace(/\r/g,'').split('\n').map(l => l.replace(/\s+$/,'')).join('\n').replace(/\n+$/,''); }
+function compare(actual, expected){
+  const a = norm(actual).split('\n'), e = norm(expected).split('\n'), n = Math.max(a.length, e.length), rows = [];
+  for(let i = 0; i < n; i++) rows.push([i+1, e[i] === undefined ? '' : e[i], a[i] === undefined ? '' : a[i], e[i] === a[i]]);
+  return {ok: norm(actual) === norm(expected), rows};
+}
+function diffTable(rows){
+  const t = el('table','diff'); t.setAttribute('aria-label','Line by line comparison');
+  const h = el('tr'); ['Line','Expected','Yours',''].forEach(x => h.append(el('th','',x))); t.append(h);
+  rows.forEach(([n,e,a,same]) => { const r = el('tr'); r.append(el('td','',String(n)), el('td','',e), el('td', same ? 'good' : 'bad', a), el('td','',same ? '✓' : '✗')); t.append(r); });
+  return t;
+}
+
+/* ---------- Choose ---------- */
+function choiceBtn(title, blurb, pressed, onClick){
+  const b = el('button','choice'); b.type = 'button'; b.setAttribute('aria-pressed', String(pressed));
+  b.append(el('b','',title)); if(blurb) b.append(el('span','',blurb));
+  b.addEventListener('click', onClick); return b;
+}
+function renderChoose(){
+  const pb = $('projs'); pb.textContent = '';
+  PROJECTS.forEach(p => pb.append(choiceBtn(p.title, p.blurb, state.proj === p.id, () => { state.proj = p.id; save(); renderAll(); })));
+  const lb = $('langs'); lb.textContent = '';
+  LANGS.forEach(l => lb.append(choiceBtn(NAMES[l.id], l.blurb, state.lang === l.id, () => { state.lang = l.id; if(window.NL) NL.setLang(l.id); save(); renderAll(); })));
+}
+
+/* ---------- Plan ---------- */
+function field(box, id, label, val, onInput, cls){
+  const l = el('label','f',label); l.htmlFor = id; const t = el('textarea', cls || 'prose'); t.id = id; t.value = val;
+  t.addEventListener('input', () => onInput(t.value)); box.append(l, t); return t;
+}
+function renderPlan(){
+  const box = $('plan'); box.textContent = '';
+  if(!ready()){ box.append(el('div','empty','Choose a project and a language in step 1.')); return; }
+  const w = W(), p = proj(), N = NAMES[state.lang];
+  box.append(el('p','lead',p.finalPrompt + ' Here is exactly what it prints when it is finished.'));
+  const o = el('div','panel'); o.append(el('h4','','Final output')); const pre = el('pre','out'); pre.textContent = CODE[p.id + '|5|out']; pre.tabIndex = 0; o.append(pre); box.append(o);
+  field(box,'pl-steps','Before you write any ' + N + ', list the steps in your own words or in Python, from an empty file to the finished program.', w.steps, v => { w.steps = v; changed(); });
+  field(box,'pl-easy','Which parts do you expect to be easy in ' + N + ', because you already know them from Python or JavaScript?', w.easy, v => { w.easy = v; changed(); });
+  field(box,'pl-find','Which parts do you think you will have to look up?', w.find, v => { w.find = v; changed(); });
+}
+
+/* ---------- Stages ---------- */
+function matched(w){ return w.st.slice(0,5).filter(s => s.res && s.res.ok).length; }
+function renderStages(){
+  const box = $('stages'); box.textContent = '';
+  if(!ready()){ box.append(el('div','empty','Choose a project and a language in step 1.')); return; }
+  const w = W(), p = proj(), L = state.lang, N = NAMES[L];
+  const cnt = el('div','counts'); cnt.setAttribute('aria-live','polite');
+  function paintCount(){ cnt.textContent = ''; cnt.append(document.createTextNode('Stages matched: '), el('b','',matched(w) + ' of 5')); }
+  box.append(el('p','lead','Add one thing at a time. Run what you have after every stage, so any mistake is in the newest few lines. Stage 6 is optional and keeps the output the same.'));
+  p.stages.forEach((sg, i) => {
+    const st = w.st[i], n = i + 1;
+    const card = el('div','stage' + (st.res && st.res.ok ? ' done' : ''));
+    const h = el('h3','','Stage ' + n + ': ' + sg.title + (sg.optional ? ' (optional)' : '')); const badge = el('span','badge', st.res && st.res.ok ? '✓ Matched' : ''); h.append(badge); card.append(h);
+    card.append(el('p','',sg.spec));
+    const o = el('div','panel'); o.append(el('h4','','Expected output after this stage')); const pre = el('pre','out'); pre.textContent = CODE[p.id + '|' + n + '|out']; pre.tabIndex = 0; o.append(pre); card.append(o);
+    field(card,'code-' + n,'Your ' + N + ' so far', st.code, v => { st.code = v; changed(); }, 'code').spellcheck = false;
+    const row = el('div','row');
+    const hb = el('button','btn',''), pb = el('button','btn',''), rb = el('button','btn','');
+    [hb,pb,rb].forEach(b => b.type = 'button'); row.append(hb, pb, rb); card.append(row);
+    const hint = el('div'); card.append(hint);
+    const py = el('div'); card.append(py);
+    const ref = el('div'); card.append(ref);
+    function paintHint(){ hint.textContent = ''; hb.textContent = st.hint ? 'Hide the hint' : 'Give me a hint'; if(st.hint) hint.append(el('div','hint','Hint: ' + sg.hint[L])); }
+    function paintBlock(div, btn, on, label, k, name){ div.textContent = ''; btn.textContent = (on ? 'Hide ' : 'Show ') + label; if(on){ const q = el('div','panel'); q.append(el('h4','',name)); const pr = el('pre'); pr.textContent = CODE[p.id + '|' + n + '|' + k]; pr.tabIndex = 0; q.append(pr); div.append(q); } }
+    hb.addEventListener('click', () => { st.hint = !st.hint; paintHint(); changed(); });
+    pb.addEventListener('click', () => { st.py = !st.py; paintBlock(py, pb, st.py, 'the Python version', 'py', 'Python version after stage ' + n); changed(); });
+    rb.addEventListener('click', () => { st.ref = !st.ref; paintBlock(ref, rb, st.ref, 'a reference solution', L, 'Reference solution in ' + N + ' after stage ' + n + ' (one of several correct versions)'); changed(); });
+    paintHint(); paintBlock(py, pb, st.py, 'the Python version', 'py', 'Python version after stage ' + n); paintBlock(ref, rb, st.ref, 'a reference solution', L, 'Reference solution in ' + N + ' after stage ' + n + ' (one of several correct versions)');
+    const pl = el('label','f','Ran it somewhere else? Paste what it printed.'); pl.htmlFor = 'pa-' + n;
+    const pt = el('textarea','mono'); pt.id = 'pa-' + n; pt.value = st.pasted;
+    pt.addEventListener('input', () => { st.pasted = pt.value; changed(); });
+    const cb = el('button','btn','Compare'); cb.type = 'button'; cb.style.marginTop = '8px';
+    const res = el('div'); res.setAttribute('aria-live','polite');
+    function paintRes(){
+      res.textContent = ''; if(!st.res) return;
+      const c = compare(st.res.text, CODE[p.id + '|' + n + '|out']);
+      const s = el('div','status ' + (c.ok ? 'ok' : 'no'), c.ok ? '✓ Matches the expected output.' : '✗ Doesn\'t match yet.');
+      if(!c.ok) s.append(el('p','','Compare the lines below. Check spelling, spacing, the order of the lines and the number of decimal places.'));
+      res.append(s); if(!c.ok) res.append(diffTable(c.rows));
+    }
+    cb.addEventListener('click', () => {
+      const c = compare(st.pasted, CODE[p.id + '|' + n + '|out']);
+      st.res = {text: st.pasted, ok: c.ok}; paintRes(); badge.textContent = c.ok ? '✓ Matched' : ''; card.className = 'stage' + (c.ok ? ' done' : ''); paintCount(); changed();
+    });
+    paintRes();
+    card.append(pl, pt, cb, res);
+    field(card,'st-' + n,'What did you get stuck on, or look up, in this stage? One line is enough.', st.stuck, v => { st.stuck = v; changed(); }, 'one');
+    box.append(card);
+  });
+  box.append(cnt); paintCount();
+}
+
+/* ---------- Reflect ---------- */
+function renderRefl(){
+  const b = $('refl'); b.textContent = '';
+  b.append(el('p','small','Do this once you have a finished program, or as far as you got.'));
+  REFLECT.forEach(([id,q]) => field(b, 'rf-' + id, q, state.refl[id] || '', v => { state.refl[id] = v; changed(); }));
+}
+
+/* ---------- Export ---------- */
+function buildMd(){
+  const out = ['# Same Tiny Project', ''];
+  if(!ready()) out.push('_No project chosen yet._', '');
+  else {
+    const w = W(), p = proj(), N = NAMES[state.lang];
+    out.push('**Project:** ' + p.title + ' in ' + N, '', '**Stages matched:** ' + matched(w) + ' of 5', '');
+    out.push('## My plan', '', '**Steps**', '', w.steps.trim() || '_No answer._', '', '**What I expected to be easy**', '', w.easy.trim() || '_No answer._', '', '**What I expected to look up**', '', w.find.trim() || '_No answer._', '');
+    w.st.forEach((s, i) => {
+      out.push('## Stage ' + (i+1) + ': ' + p.stages[i].title + (p.stages[i].optional ? ' (optional)' : ''), '');
+      out.push(s.code.trim() ? '```\n' + s.code.trim() + '\n```' : '_No code yet._', '');
+      if(s.res) out.push('**Output check:** ' + (s.res.ok ? 'matched the expected output.' : 'did not match the expected output.'), '');
+      out.push('**Stuck on or looked up:** ' + (s.stuck.trim() || '_Nothing noted._'), '');
+    });
+  }
+  out.push('## Reflection', '');
+  REFLECT.forEach(([id,q]) => out.push('**' + q + '**', '', (state.refl[id] || '').trim() || '_No answer._', ''));
+  return out.join('\n');
+}
+function updateMd(){ $('md').value = buildMd(); if(window.NL) NL.saveMd('project', $('md').value); }
+$('copy').addEventListener('click', async () => {
+  const msg = $('copyMsg'); msg.textContent = '';
+  try{ await navigator.clipboard.writeText($('md').value); msg.textContent = 'Copied.'; }
+  catch(e){ $('md').focus(); $('md').select(); msg.textContent = 'Select the text below and copy it.'; }
+});
+let armed = false, armT = 0;
+$('reset').addEventListener('click', () => {
+  if(!armed){ armed = true; $('resetMsg').textContent = 'This clears everything you have typed. Press again to confirm.'; armT = setTimeout(() => { armed = false; $('resetMsg').textContent = ''; }, 6000); return; }
+  clearTimeout(armT); armed = false; $('resetMsg').textContent = '';
+  state = {v:1, proj:null, lang:null, w:{}, refl:{}}; save(); renderAll();
+});
+
+function renderAll(){ renderChoose(); renderPlan(); renderStages(); renderRefl(); updateMd(); }
+function start(d){
+  if(d && d.v === 1) state = d; else loadLocal();
+  if(!state.lang && window.NL && NL.getLang() && (typeof NAMES==="undefined" || NAMES[NL.getLang()])) state.lang = NL.getLang();
+  renderAll();
+  if(hot && hot.snapshot) hot.snapshot(() => state);
+}
+if(hot && hot.ready) hot.ready(start); else start((hot && hot.data) || null);
+</script>
+</body>
+</html>

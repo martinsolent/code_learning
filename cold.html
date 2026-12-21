@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Read It Cold: make sense of code you have never seen</title>
+<meta name="claude:search" content="A learning activity for programming students. Read a short program in Ruby, PHP, Java or Go without running it or looking anything up. Mark each line as know it, can guess or no idea, describe what the program does, predict its output, then reveal what each line does in Python terms. Includes a look-up step, reflection questions and a Markdown export.">
+<style>
+:root{--bg:#f6f8fa;--card:#fff;--text:#1f2328;--muted:#59636e;--line:#d1d9e0;--accent:#0969da;--accent-bg:#ddf4ff;--ok:#1a7f37;--ok-bg:#dafbe1;--mid:#9a6700;--mid-bg:#fff8c5;--bad:#cf222e;--bad-bg:#ffebe9;--code-bg:#0d1117;--code-text:#e6edf3}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1117;--card:#151b23;--text:#e6edf3;--muted:#9198a1;--line:#3d444d;--accent:#4493f8;--accent-bg:#102a4c;--ok:#3fb950;--ok-bg:#0f2d1a;--mid:#d29922;--mid-bg:#2f2508;--bad:#f85149;--bad-bg:#3a1517;--code-bg:#010409}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,textarea:focus-visible,pre:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.wrap{max-width:900px;margin:0 auto;padding:20px 16px 64px}
+h1{font-size:1.9rem;line-height:1.2;margin:8px 0 6px}
+h2{font-size:1.25rem;margin:40px 0 4px}
+h3{font-size:1.02rem;margin:0 0 4px}
+.lead{font-size:1.08rem;color:var(--muted);margin:0 0 12px;max-width:70ch}
+.small{font-size:.9rem;color:var(--muted)}
+code{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:.92em}
+pre,textarea{font-family:ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:12px 0 0;padding:0;list-style:none;counter-reset:s}
+.steps li{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px;counter-increment:s}
+.steps li::before{content:counter(s);display:inline-block;width:1.6em;height:1.6em;line-height:1.6em;text-align:center;border-radius:50%;background:var(--accent);color:#fff;font-weight:700;font-size:.85rem;margin-right:8px}
+.choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:10px}
+.choice{text-align:left;background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:12px 14px}
+.choice:hover{border-color:var(--accent)}
+.choice[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-bg);box-shadow:inset 0 0 0 1px var(--accent)}
+.choice b{display:block}
+.choice span{color:var(--muted);font-size:.9rem}
+.rules{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 18px;margin-top:12px}
+.rules ul{margin:6px 0;padding-left:1.2rem}
+.rules li{margin:3px 0}
+.empty{background:var(--card);border:1px dashed var(--line);border-radius:10px;padding:16px;color:var(--muted);margin-top:12px}
+
+.legend{display:flex;flex-wrap:wrap;gap:8px 16px;margin:10px 0 6px;font-size:.92rem}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.dot{display:inline-block;width:1.5em;height:1.5em;line-height:1.5em;text-align:center;border-radius:5px;font-size:.8rem;font-weight:700;border:1.5px solid var(--line);background:var(--card)}
+.dot.k1,.ln.k1 .gut{background:var(--ok-bg);border-color:var(--ok);color:var(--ok)}
+.dot.k2,.ln.k2 .gut{background:var(--mid-bg);border-color:var(--mid);color:var(--mid)}
+.dot.k3,.ln.k3 .gut{background:var(--bad-bg);border-color:var(--bad);color:var(--bad)}
+.code{margin:0;background:var(--code-bg);border:1px solid #30363d;border-radius:10px;overflow:hidden}
+.ln{display:block;width:100%;text-align:left;background:transparent;border:0;border-bottom:1px solid #21262d;padding:0;color:var(--code-text)}
+.ln:last-child{border-bottom:0}
+.ln .row{display:flex;align-items:stretch}
+.gut{flex:0 0 3.1em;display:flex;align-items:center;justify-content:center;font-size:12px;border-right:1px solid #30363d;color:#8b949e;font-family:ui-monospace,Menlo,Consolas,monospace;padding:4px 0}
+.src{flex:1;min-width:0;padding:3px 12px;font:13.5px/1.7 ui-monospace,"SF Mono",Menlo,Consolas,monospace;white-space:pre;overflow-x:auto}
+.ln:hover{background:#161b22}
+.ln.k1 .src{background:rgba(63,185,80,.12)}
+.ln.k2 .src{background:rgba(210,153,34,.14)}
+.ln.k3 .src{background:rgba(248,81,73,.14)}
+.gloss{display:block;padding:2px 12px 7px calc(3.1em + 12px);font-size:.88rem;line-height:1.45;color:#9ecbff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;white-space:normal}
+.counts{margin-top:8px;font-size:.92rem;color:var(--muted)}
+.counts b{color:var(--text)}
+
+label.f{display:block;font-weight:600;margin:14px 0 4px}
+textarea{width:100%;padding:8px 10px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--text);font-size:15px;line-height:1.5}
+textarea.prose{font-family:inherit;font-size:1rem;min-height:84px;resize:vertical}
+textarea.mono{min-height:96px;font-size:14px;resize:vertical}
+.btn{background:var(--card);border:1.5px solid var(--line);border-radius:8px;padding:7px 14px}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+.btn.primary:hover{filter:brightness(1.1)}
+.row2{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+.seg{display:inline-flex;gap:6px;flex-wrap:wrap}
+.seg button{border:1.5px solid var(--line);background:var(--card);border-radius:8px;padding:6px 12px}
+.seg button[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-bg);font-weight:600}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-top:12px}
+.panel h3{padding:8px 12px;border-bottom:1px solid var(--line);font-size:.95rem;margin:0}
+.panel pre{margin:0;padding:12px 14px;background:#111;color:#b6f0c1;border-left:4px solid var(--ok);font-size:13.5px;line-height:1.55;overflow:auto}
+.panel p{margin:0;padding:10px 14px}
+.notice{border-left:4px solid var(--accent);background:var(--accent-bg);padding:8px 12px;border-radius:0 8px 8px 0;margin-top:10px}
+.locked{opacity:.55;pointer-events:none}
+.exp{min-height:200px;margin-top:8px;font-size:13px}
+.msg{margin-left:10px;color:var(--ok);font-weight:600}
+</style>
+<link rel="stylesheet" href="css/site.css">
+<script src="js/site.js"></script>
+</head>
+<body data-nl-page="cold">
+<div class="wrap">
+
+<header>
+  <h1>Read It Cold</h1>
+  <p class="lead">Most of the code you will ever meet is code you didn't write, in a language you haven't been taught. This activity gives you a short program in a language you haven't studied and asks you to work out what it does by reading it, before you run it or look anything up.</p>
+  <p class="lead">How this differs from Predict, Run, Explain: here you get the whole program and work out what it is <em>for</em>, using names and shapes as clues. Predict, Run, Explain picks out small places where your Python or JavaScript habits mislead you.</p>
+</header>
+
+<ol class="steps">
+  <li>Choose a program and a language</li>
+  <li>Read it cold and mark every line</li>
+  <li>Say what you think it does</li>
+  <li>Reveal what each line does</li>
+  <li>Look one thing up and reflect</li>
+</ol>
+
+<section aria-labelledby="s1">
+  <h2 id="s1">1. Choose</h2>
+  <p class="small" style="margin:0">The program is the same job in every language, so try a second language afterwards and compare. Your work on each combination is kept separately.</p>
+  <div class="choices" id="progs"></div>
+  <div class="choices" id="langs"></div>
+  <div class="rules">
+    <h3 style="margin-top:6px">The rules</h3>
+    <ul>
+      <li>Don't run the code. Don't search for anything. Don't ask anyone.</li>
+      <li>Use what you already know from Python, JavaScript, HTML and CSS.</li>
+      <li>Guessing is the point. A wrong guess still shows you what to look up.</li>
+    </ul>
+  </div>
+</section>
+
+<section aria-labelledby="s2">
+  <h2 id="s2">2. Read it and mark every line</h2>
+  <div id="read"></div>
+</section>
+
+<section aria-labelledby="s3">
+  <h2 id="s3">3. Say what it does</h2>
+  <div id="say"></div>
+</section>
+
+<section aria-labelledby="s4">
+  <h2 id="s4">4. Reveal</h2>
+  <div id="reveal"></div>
+</section>
+
+<section aria-labelledby="s5">
+  <h2 id="s5">5. Look one thing up</h2>
+  <div id="lookup"></div>
+</section>
+
+<section aria-labelledby="s6">
+  <h2 id="s6">6. Reflect</h2>
+  <div id="refl"></div>
+</section>
+
+<section aria-labelledby="s7">
+  <h2 id="s7">7. Copy your work out</h2>
+  <p class="small" style="margin:0 0 6px">This gathers your marks, guesses and notes as Markdown that you can paste into Moodle, a document or a GitHub issue.</p>
+  <button class="btn primary" id="copy" type="button">Copy as Markdown</button><span class="msg" id="copyMsg" role="status"></span>
+  <textarea class="exp" id="md" readonly aria-label="Your work as Markdown"></textarea>
+  <p style="margin-top:20px"><button class="btn" id="reset" type="button">Start again</button> <span class="small" id="resetMsg"></span></p>
+</section>
+
+</div>
+
+<!-- Programs and their output. Plain text, read by the script below. -->
+<script type="text/plain" data-p="basket" data-k="out">
+Total: 24.50
+Discount applied
+To pay: 22.05
+</script>
+<script type="text/plain" data-p="basket" data-k="ruby">
+prices = {"pen" => 1.5, "notebook" => 3.25, "bag" => 12.0}
+counts = {"pen" => 4, "notebook" => 2, "bag" => 1}
+total = 0.0
+prices.each do |item, price|
+  total += price * counts[item]
+end
+puts format("Total: %.2f", total)
+if total > 20
+  total = total * 0.9
+  puts "Discount applied"
+end
+puts format("To pay: %.2f", total)
+</script>
+<script type="text/plain" data-p="basket" data-k="php">
+<?php
+$prices = ["pen" => 1.5, "notebook" => 3.25, "bag" => 12.0];
+$counts = ["pen" => 4, "notebook" => 2, "bag" => 1];
+$total = 0.0;
+foreach ($prices as $item => $price) {
+    $total += $price * $counts[$item];
+}
+printf("Total: %.2f\n", $total);
+if ($total > 20) {
+    $total = $total * 0.9;
+    echo "Discount applied\n";
+}
+printf("To pay: %.2f\n", $total);
+</script>
+<script type="text/plain" data-p="basket" data-k="java">
+import java.util.LinkedHashMap;
+import java.util.Map;
+
+public class Main {
+    public static void main(String[] args) {
+        Map<String, Double> prices = new LinkedHashMap<>();
+        prices.put("pen", 1.5);
+        prices.put("notebook", 3.25);
+        prices.put("bag", 12.0);
+        Map<String, Integer> counts = Map.of("pen", 4, "notebook", 2, "bag", 1);
+        double total = 0.0;
+        for (String item : prices.keySet()) {
+            total += prices.get(item) * counts.get(item);
+        }
+        System.out.printf("Total: %.2f%n", total);
+        if (total > 20) {
+            total = total * 0.9;
+            System.out.println("Discount applied");
+        }
+        System.out.printf("To pay: %.2f%n", total);
+    }
+}
+</script>
+<script type="text/plain" data-p="basket" data-k="go">
+package main
+
+import "fmt"
+
+func main() {
+    prices := map[string]float64{"pen": 1.5, "notebook": 3.25, "bag": 12.0}
+    counts := map[string]int{"pen": 4, "notebook": 2, "bag": 1}
+    total := 0.0
+    for item, price := range prices {
+        total += price * float64(counts[item])
+    }
+    fmt.Printf("Total: %.2f\n", total)
+    if total > 20 {
+        total = total * 0.9
+        fmt.Println("Discount applied")
+    }
+    fmt.Printf("To pay: %.2f\n", total)
+}
+</script>
+
+<script type="text/plain" data-p="words" data-k="out">
+tea 3
+coffee 6
+cocoa 5
+Longest: coffee
+</script>
+<script type="text/plain" data-p="words" data-k="ruby">
+words = ["tea", "coffee", "cocoa"]
+longest = ""
+words.each do |w|
+  puts "#{w} #{w.length}"
+  if w.length > longest.length
+    longest = w
+  end
+end
+puts "Longest: #{longest}"
+</script>
+<script type="text/plain" data-p="words" data-k="php">
+<?php
+$words = ["tea", "coffee", "cocoa"];
+$longest = "";
+foreach ($words as $w) {
+    echo $w . " " . strlen($w) . "\n";
+    if (strlen($w) > strlen($longest)) {
+        $longest = $w;
+    }
+}
+echo "Longest: " . $longest . "\n";
+</script>
+<script type="text/plain" data-p="words" data-k="java">
+public class Main {
+    public static void main(String[] args) {
+        String[] words = {"tea", "coffee", "cocoa"};
+        String longest = "";
+        for (String w : words) {
+            System.out.println(w + " " + w.length());
+            if (w.length() > longest.length()) {
+                longest = w;
+            }
+        }
+        System.out.println("Longest: " + longest);
+    }
+}
+</script>
+<script type="text/plain" data-p="words" data-k="go">
+package main
+
+import "fmt"
+
+func main() {
+    words := []string{"tea", "coffee", "cocoa"}
+    longest := ""
+    for _, w := range words {
+        fmt.Println(w, len(w))
+        if len(w) > len(longest) {
+            longest = w
+        }
+    }
+    fmt.Println("Longest:", longest)
+}
+</script>
+
+<script>
+/* ---------- Content ---------- */
+const NAMES = {ruby:'Ruby', php:'PHP', java:'Java', go:'Go'};
+const LANGS = [
+  {id:'ruby', blurb:'Reads a lot like Python, with end instead of indentation.'},
+  {id:'php',  blurb:'Variables start with $, and it mixes with HTML.'},
+  {id:'java', blurb:'Everything sits in a class, and types are written out.'},
+  {id:'go',   blurb:'Small and typed, with no classes.'}
+];
+const PROGS = [
+  {id:'basket', title:'Shopping basket', blurb:'Totals a basket, then applies a discount.',
+   summary:'It stores a price and a quantity for each of three items, adds up price times quantity to get a total, prints the total, takes ten percent off because the total is over 20, and prints what is left to pay.'},
+  {id:'words', title:'Longest word', blurb:'Prints each word with its length, then the longest.',
+   summary:'It goes through a list of three words, prints each word with its length, keeps track of the longest one seen so far, and prints the longest word at the end.'}
+];
+/* One gloss per line, in the same order as the code. Empty for blank lines. */
+const GL = {
+ basket:{
+  ruby:['A hash, which is Ruby\'s dictionary. Each key points to a value with =>. In Python: prices = {"pen": 1.5, ...}',
+        'A second hash holding how many of each item.',
+        'Start the running total at zero. The same as Python.',
+        'Go through every key and value pair. do ... end is a block. In Python: for item, price in prices.items():',
+        'Add price times quantity to the total. In Python: total += price * counts[item]',
+        'end closes the block that started at do.',
+        'Print a line using a format string. %.2f means two decimal places. In Python: print(f"Total: {total:.2f}")',
+        'An if needs no brackets and no colon. The test is the same as Python\'s.',
+        'Take ten percent off by multiplying by 0.9.',
+        'puts prints a line. In Python: print("Discount applied")',
+        'end closes the if.',
+        'Print what is left to pay, to two decimal places.'],
+  php:['Opens PHP code. Everything after this is PHP.',
+       'An associative array, which is PHP\'s dictionary. Variable names start with $. In Python: prices = {"pen": 1.5, ...}',
+       'A second array holding how many of each item.',
+       'Start the running total at zero.',
+       'Go through each key and value pair. In Python: for item, price in prices.items():',
+       'Add price times quantity to the total. In Python: total += price * counts[item]',
+       'The closing brace ends the loop body.',
+       'Print using a format string. %.2f means two decimal places. \\n is the new line, which PHP does not add for you.',
+       'The test goes in brackets and the block goes in braces.',
+       'Take ten percent off by multiplying by 0.9.',
+       'echo prints text. \\n adds the new line.',
+       'The closing brace ends the if.',
+       'Print what is left to pay, to two decimal places.'],
+  java:['Brings in the LinkedHashMap type, a dictionary that remembers the order items were added.',
+        'Brings in the Map type, the general name for a dictionary.',
+        '',
+        'Everything in Java lives inside a class. This one is called Main.',
+        'The place where the program starts. In Python the file just runs from the top.',
+        'A map from text to decimal numbers. The types go in angle brackets, and new creates it empty.',
+        'Add the pen and its price. In Python: prices["pen"] = 1.5',
+        'Add the notebook and its price.',
+        'Add the bag and its price.',
+        'A second map from text to whole numbers, filled in all at once with Map.of.',
+        'double is the type for decimal numbers. You have to say the type when you create a variable.',
+        'Go through every key in the map. In Python: for item in prices:',
+        'Look up the price and the quantity and multiply. In Python: total += prices[item] * counts[item]',
+        'The closing brace ends the loop body.',
+        'Print with a format string. %.2f means two decimal places and %n is a new line.',
+        'The test goes in brackets and the block in braces.',
+        'Take ten percent off by multiplying by 0.9.',
+        'println prints a line.',
+        'The closing brace ends the if.',
+        'Print what is left to pay, to two decimal places.',
+        'Closes the starting method.',
+        'Closes the class.'],
+  go:['Every Go file says which package it belongs to. A program starts in package main.',
+      '',
+      'Brings in fmt, the package that prints text.',
+      '',
+      'The function where the program starts. func is the keyword for defining one.',
+      'A map from text to decimal numbers. := creates a variable and works out its type for you.',
+      'A second map from text to whole numbers.',
+      'Start the running total at zero. The zero with a decimal point makes it a decimal type.',
+      'Go through each key and value pair. In Python: for item, price in prices.items():',
+      'Multiply price by quantity. The quantity is a whole number, so it has to be converted to a decimal first.',
+      'The closing brace ends the loop body.',
+      'Print with a format string. %.2f means two decimal places and \\n is a new line.',
+      'An if with no brackets round the test.',
+      'Take ten percent off by multiplying by 0.9.',
+      'Println prints a line.',
+      'The closing brace ends the if.',
+      'Print what is left to pay, to two decimal places.',
+      'Closes the main function.']},
+ words:{
+  ruby:['A list of three words. In Python: words = ["tea", "coffee", "cocoa"]',
+        'Start with an empty text. This will hold the longest word seen so far.',
+        'Go through each word in turn. do ... end is a block. In Python: for w in words:',
+        'Print the word and its length. #{ } puts a value inside text. In Python: print(f"{w} {len(w)}")',
+        'Is this word longer than the best so far? .length works like len().',
+        'It is, so remember it.',
+        'end closes the if.',
+        'end closes the block that started at do.',
+        'Print the longest word.'],
+  php:['Opens PHP code. Everything after this is PHP.',
+       'A list of three words. Variable names start with $.',
+       'Start with an empty text to hold the longest word seen so far.',
+       'Go through each word in turn. In Python: for w in words:',
+       'Print the word, a space and its length. The dot joins text together, and strlen gives the length.',
+       'Is this word longer than the best so far?',
+       'It is, so remember it.',
+       'The closing brace ends the if.',
+       'The closing brace ends the loop body.',
+       'Print the longest word, joined to its label with dots.'],
+  java:['Everything in Java lives inside a class. This one is called Main.',
+        'The place where the program starts.',
+        'An array of three words. The type goes in front, with [] to say it is a list of them.',
+        'Start with an empty text to hold the longest word seen so far.',
+        'Go through each word in turn. In Python: for w in words:',
+        'Print the word, a space and its length. + joins text, and .length() gives the length of a string.',
+        'Is this word longer than the best so far?',
+        'It is, so remember it.',
+        'The closing brace ends the if.',
+        'The closing brace ends the loop body.',
+        'Print the longest word, joined to its label with +.',
+        'Closes the starting method.',
+        'Closes the class.'],
+  go:['Every Go file says which package it belongs to. A program starts in package main.',
+      '',
+      'Brings in fmt, the package that prints text.',
+      '',
+      'The function where the program starts.',
+      'A list of three words, which Go calls a slice. := creates the variable and works out its type.',
+      'Start with an empty text to hold the longest word seen so far.',
+      'Go through each word. range gives the position and the word, and the underscore says you don\'t want the position.',
+      'Print the word and its length. Println puts a space between its arguments.',
+      'Is this word longer than the best so far? len works like Python\'s len.',
+      'It is, so remember it.',
+      'The closing brace ends the if.',
+      'The closing brace ends the loop body.',
+      'Print the longest word. Println puts a space after the label.',
+      'Closes the main function.']}
+};
+const NOTES = {
+  ruby:'Ruby uses end to close blocks where Python uses indentation, and a block after do is how it loops. Strings can hold values with #{ }.',
+  php:'Every variable starts with $, statements end with a semicolon, and text is joined with a dot. echo does not add a new line.',
+  java:'Everything sits inside a class and a main method, every variable has a type written out, and statements end with a semicolon.',
+  go:'Variables are made with := , there are no brackets round an if test, and a loop over a list gives you the position and the value.'
+};
+const CODE = {};
+document.querySelectorAll('script[type="text/plain"]').forEach(s => {
+  const p = s.dataset.p, k = s.dataset.k;
+  (CODE[p] = CODE[p] || {})[k] = s.textContent.replace(/^\n/, '').replace(/\s+$/, '');
+});
+const REFLECT = [
+  ['r1','Which clues helped most? A name, a symbol, a shape you recognised from Python, JavaScript, HTML or CSS?'],
+  ['r2','Which lines surprised you, and what did you expect them to be?'],
+  ['r3','What would you try differently the next time you read a program in a language you don\'t know?']
+];
+const MARK_LABEL = ['Not marked','Know it','Can guess','No idea'];
+const MARK_ICON = ['','✓','?','✗'];
+
+/* ---------- State ---------- */
+const KEY = 'read-it-cold-v1';
+let state = {v:1, prog:null, lang:null, w:{}, refl:{}};
+const $ = id => document.getElementById(id);
+const hot = window.claude && window.claude.hot;
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){} }
+function loadLocal(){ try{ const d = JSON.parse(localStorage.getItem(KEY) || 'null'); if(d && d.v === 1) state = d; }catch(e){} }
+function changed(){ save(); updateMd(); }
+function el(tag, cls, text){ const e = document.createElement(tag); if(cls) e.className = cls; if(text !== undefined) e.textContent = text; return e; }
+function key(){ return state.prog + '/' + state.lang; }
+function W(){ return state.w[key()] || (state.w[key()] = {marks:[], say:'', guess:'', clues:'', revealed:false, glosses:true, self:'', look:''}); }
+const ready = () => state.prog && state.lang;
+const progObj = () => PROGS.find(p => p.id === state.prog);
+const lines = () => CODE[state.prog][state.lang].split('\n');
+
+/* ---------- Choose ---------- */
+function choiceBtn(title, blurb, pressed, onClick){
+  const b = el('button','choice'); b.type = 'button'; b.setAttribute('aria-pressed', String(pressed));
+  b.append(el('b','',title)); if(blurb) b.append(el('span','',blurb));
+  b.addEventListener('click', onClick); return b;
+}
+function renderChoose(){
+  const pb = $('progs'); pb.textContent = '';
+  PROGS.forEach(p => pb.append(choiceBtn(p.title, p.blurb, state.prog === p.id, () => { state.prog = p.id; save(); renderAll(); })));
+  const lb = $('langs'); lb.textContent = '';
+  LANGS.forEach(l => lb.append(choiceBtn(NAMES[l.id], l.blurb, state.lang === l.id, () => { state.lang = l.id; if(window.NL) NL.setLang(l.id); save(); renderAll(); })));
+}
+
+/* ---------- Read and mark ---------- */
+function counts(w, n){
+  const c = [0,0,0,0]; for(let i = 0; i < n; i++) c[w.marks[i] || 0]++; return c;
+}
+function renderRead(){
+  const box = $('read'); box.textContent = '';
+  if(!ready()){ box.append(el('div','empty','Choose a program and a language in step 1.')); return; }
+  const w = W(), L = lines(), G = GL[state.prog][state.lang];
+  const lead = el('p','lead','Click a line to mark it. Each click moves it on one step: Know it, Can guess, No idea, then back to unmarked.'); lead.style.marginBottom = '0';
+  box.append(lead);
+  const lg = el('div','legend');
+  [[1,'Know it'],[2,'Can guess'],[3,'No idea']].forEach(([n,t]) => { const s = el('span'); s.append(el('span','dot k'+n,MARK_ICON[n]), document.createTextNode(' ' + t)); lg.append(s); });
+  box.append(lg);
+  const code = el('div','code'); code.setAttribute('role','group'); code.setAttribute('aria-label', NAMES[state.lang] + ' program');
+  const cnt = el('div','counts'); cnt.setAttribute('aria-live','polite');
+  function paintCounts(){ const c = counts(w, L.length); cnt.innerHTML = ''; [['Know it',1],['Can guess',2],['No idea',3]].forEach(([t,i],j) => { if(j) cnt.append(document.createTextNode(' · ')); const b = el('b','',String(c[i])); cnt.append(document.createTextNode(t + ' '), b); }); }
+  L.forEach((line, i) => {
+    const b = el('button','ln k' + (w.marks[i] || 0)); b.type = 'button';
+    const gut = el('span','gut', w.marks[i] ? MARK_ICON[w.marks[i]] : String(i+1));
+    const src = el('span','src', line === '' ? ' ' : line);
+    const row = el('span','row'); row.append(gut, src); b.append(row);
+    b.setAttribute('aria-label', 'Line ' + (i+1) + ': ' + (line || 'blank') + '. ' + MARK_LABEL[w.marks[i] || 0] + '. Press to change.');
+    if(w.revealed && w.glosses && G[i]){ b.append(el('span','gloss', G[i])); }
+    b.addEventListener('click', () => {
+      w.marks[i] = ((w.marks[i] || 0) + 1) % 4;
+      b.className = 'ln k' + w.marks[i]; gut.textContent = w.marks[i] ? MARK_ICON[w.marks[i]] : String(i+1);
+      b.setAttribute('aria-label', 'Line ' + (i+1) + ': ' + (line || 'blank') + '. ' + MARK_LABEL[w.marks[i]] + '. Press to change.');
+      paintCounts(); changed();
+    });
+    code.append(b);
+  });
+  box.append(code); box.append(cnt); paintCounts();
+}
+
+/* ---------- Say ---------- */
+function field(box, id, label, val, onInput, cls){
+  const l = el('label','f',label); l.htmlFor = id; const t = el('textarea', cls || 'prose'); t.id = id; t.value = val;
+  t.addEventListener('input', () => onInput(t.value)); box.append(l, t); return t;
+}
+function renderSay(){
+  const box = $('say'); box.textContent = '';
+  if(!ready()){ box.append(el('div','empty','Choose a program and a language in step 1.')); return; }
+  const w = W();
+  field(box,'f-say','In plain English, what does this program do?', w.say, v => { w.say = v; changed(); });
+  field(box,'f-guess','What do you think it prints? Write the lines you expect.', w.guess, v => { w.guess = v; changed(); }, 'mono');
+  field(box,'f-clues','Which clues did you use? Names, symbols, shapes you recognised from elsewhere.', w.clues, v => { w.clues = v; changed(); });
+}
+
+/* ---------- Reveal ---------- */
+function renderReveal(){
+  const box = $('reveal'); box.textContent = '';
+  if(!ready()){ box.append(el('div','empty','Choose a program and a language in step 1.')); return; }
+  const w = W(), pr = progObj();
+  if(!w.revealed){
+    box.append(el('p','small','Do this when you have made your best guess. You can still change your marks and notes afterwards.'));
+    const b = el('button','btn primary','Show me what it does'); b.type = 'button';
+    b.addEventListener('click', () => { w.revealed = true; changed(); renderRead(); renderReveal(); renderLookup(); });
+    box.append(b); return;
+  }
+  const o = el('div','panel'); o.append(el('h3','','What it prints')); const pre = el('pre'); pre.textContent = CODE[state.prog].out; pre.tabIndex = 0; o.append(pre); box.append(o);
+  const s = el('div','panel'); s.append(el('h3','','What the program does')); s.append(el('p','',pr.summary)); box.append(s);
+  const n = el('div','notice','About ' + NAMES[state.lang] + ': ' + NOTES[state.lang]); box.append(n);
+  const row = el('div','row2');
+  const gb = el('button','btn', w.glosses ? 'Hide the line notes' : 'Show the line notes'); gb.type = 'button';
+  gb.addEventListener('click', () => { w.glosses = !w.glosses; changed(); renderRead(); renderReveal(); });
+  row.append(gb); box.append(row);
+  box.append(el('p','small','The notes sit under each line in step 2.'));
+  const q = el('p'); q.append(el('b','','How close was your description?')); q.style.margin = '14px 0 6px'; box.append(q);
+  const seg = el('div','seg'); seg.setAttribute('role','group'); seg.setAttribute('aria-label','How close was your description');
+  [['m','Matched'],['p','Partly'],['x','Different']].forEach(([v,t]) => {
+    const b = el('button','',t); b.type = 'button'; b.setAttribute('aria-pressed', String(w.self === v));
+    b.addEventListener('click', () => { w.self = (w.self === v ? '' : v); changed(); renderReveal(); });
+    seg.append(b);
+  });
+  box.append(seg);
+}
+
+/* ---------- Look up ---------- */
+function renderLookup(){
+  const box = $('lookup'); box.textContent = '';
+  if(!ready()){ box.append(el('div','empty','Choose a program and a language in step 1.')); return; }
+  const w = W();
+  if(!w.revealed){ box.append(el('div','empty','Reveal the program in step 4 first.')); return; }
+  box.append(el('p','lead','Pick one line you marked No idea, or one the notes made you curious about. Now you may look it up: the language\'s documentation or a search is fine.'));
+  field(box,'f-look','Which line, and what did you find out?', w.look, v => { w.look = v; changed(); });
+}
+
+/* ---------- Reflect ---------- */
+function renderRefl(){
+  const b = $('refl'); b.textContent = '';
+  REFLECT.forEach(([id,q]) => field(b, 'rf-' + id, q, state.refl[id] || '', v => { state.refl[id] = v; changed(); }));
+}
+
+/* ---------- Export ---------- */
+function buildMd(){
+  const out = ['# Read It Cold', ''];
+  if(!ready()){ out.push('_No program chosen yet._', ''); }
+  else {
+    const w = W(), L = lines(), pr = progObj();
+    out.push('**Program:** ' + pr.title + ' in ' + NAMES[state.lang], '', '```', L.join('\n'), '```', '');
+    const c = counts(w, L.length);
+    out.push('## My marks', '', 'Know it: ' + c[1] + '. Can guess: ' + c[2] + '. No idea: ' + c[3] + '.', '');
+    const nolines = L.map((t,i) => [i+1,t,w.marks[i] || 0]).filter(x => x[2] === 3 && x[1].trim());
+    if(nolines.length){ out.push('Lines I had no idea about:', ''); nolines.forEach(x => out.push('- Line ' + x[0] + ': `' + x[1].trim() + '`')); out.push(''); }
+    out.push('## What I think it does', '', w.say.trim() || '_No answer._', '', '## What I expected it to print', '', w.guess.trim() ? '```\n' + w.guess.trim() + '\n```' : '_No answer._', '', '## Clues I used', '', w.clues.trim() || '_No answer._', '');
+    if(w.revealed){
+      out.push('## What it actually does', '', pr.summary, '', 'It prints:', '', '```', CODE[state.prog].out, '```', '');
+      if(w.self) out.push('**My description was:** ' + ({m:'a match.',p:'partly right.',x:'different.'})[w.self], '');
+      out.push('## What I looked up', '', w.look.trim() || '_No answer._', '');
+    }
+  }
+  out.push('## Reflection', '');
+  REFLECT.forEach(([id,q]) => out.push('**' + q + '**', '', (state.refl[id] || '').trim() || '_No answer._', ''));
+  return out.join('\n');
+}
+function updateMd(){ $('md').value = buildMd(); if(window.NL) NL.saveMd('cold', $('md').value); }
+$('copy').addEventListener('click', async () => {
+  const msg = $('copyMsg'); msg.textContent = '';
+  try{ await navigator.clipboard.writeText($('md').value); msg.textContent = 'Copied.'; }
+  catch(e){ $('md').focus(); $('md').select(); msg.textContent = 'Select the text below and copy it.'; }
+});
+let armed = false, armT = 0;
+$('reset').addEventListener('click', () => {
+  if(!armed){ armed = true; $('resetMsg').textContent = 'This clears everything you have typed. Press again to confirm.'; armT = setTimeout(() => { armed = false; $('resetMsg').textContent = ''; }, 6000); return; }
+  clearTimeout(armT); armed = false; $('resetMsg').textContent = '';
+  state = {v:1, prog:null, lang:null, w:{}, refl:{}}; save(); renderAll();
+});
+
+function renderAll(){ renderChoose(); renderRead(); renderSay(); renderReveal(); renderLookup(); renderRefl(); updateMd(); }
+function start(d){
+  if(d && d.v === 1) state = d; else loadLocal();
+  if(!state.lang && window.NL && NL.getLang() && (typeof NAMES==="undefined" || NAMES[NL.getLang()])) state.lang = NL.getLang();
+  renderAll();
+  if(hot && hot.snapshot) hot.snapshot(() => state);
+}
+if(hot && hot.ready) hot.ready(start); else start((hot && hot.data) || null);
+</script>
+</body>
+</html>

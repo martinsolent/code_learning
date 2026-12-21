@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Port It: rewrite a program in a new language</title>
+<meta name="claude:search" content="A learning activity for programming students. Take a short Python program, rewrite it in JavaScript with a built-in runner that checks the output, then port it to Ruby, PHP, Java or Go. Hints are revealed one at a time, reference solutions are available, and a change log, error log and Markdown export finish the task. Similar to a code translation exercise.">
+<style>
+:root{--bg:#f6f8fa;--card:#fff;--text:#1f2328;--muted:#59636e;--line:#d1d9e0;--accent:#0969da;--accent-bg:#ddf4ff;--ok:#1a7f37;--ok-bg:#dafbe1;--mid:#9a6700;--mid-bg:#fff8c5;--bad:#cf222e;--bad-bg:#ffebe9;--code-bg:#0d1117;--code-text:#e6edf3}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1117;--card:#151b23;--text:#e6edf3;--muted:#9198a1;--line:#3d444d;--accent:#4493f8;--accent-bg:#102a4c;--ok:#3fb950;--ok-bg:#0f2d1a;--mid:#d29922;--mid-bg:#2f2508;--bad:#f85149;--bad-bg:#3a1517;--code-bg:#010409}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,textarea:focus-visible,summary:focus-visible,pre:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.wrap{max-width:900px;margin:0 auto;padding:20px 16px 64px}
+h1{font-size:1.9rem;line-height:1.2;margin:8px 0 6px}
+h2{font-size:1.25rem;margin:40px 0 4px}
+h3{font-size:1.02rem;margin:0 0 4px}
+.lead{font-size:1.08rem;color:var(--muted);margin:0 0 12px;max-width:70ch}
+.small{font-size:.9rem;color:var(--muted)}
+.hidden{display:none!important}
+pre,textarea{font-family:ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin:12px 0 0;padding:0;list-style:none;counter-reset:s}
+.steps li{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px;counter-increment:s}
+.steps li::before{content:counter(s);display:inline-block;width:1.6em;height:1.6em;line-height:1.6em;text-align:center;border-radius:50%;background:var(--accent);color:#fff;font-weight:700;font-size:.85rem;margin-right:8px}
+.choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin-top:12px}
+.choice{text-align:left;background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:12px 14px}
+.choice:hover{border-color:var(--accent)}
+.choice[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-bg);box-shadow:inset 0 0 0 1px var(--accent)}
+.choice b{display:block}
+.choice span{color:var(--muted);font-size:.9rem}
+.ask{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 18px;margin-top:12px}
+.ask ul{margin:6px 0;padding-left:1.2rem}
+.ask li{margin:3px 0}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-top:12px}
+.panel h3{padding:8px 12px;border-bottom:1px solid var(--line);font-size:.95rem;margin:0}
+.panel pre{margin:0;padding:12px 14px;background:var(--code-bg);color:var(--code-text);font-size:13.5px;line-height:1.55;overflow:auto;white-space:pre}
+.panel pre.out{background:#111;color:#b6f0c1;border-left:4px solid var(--ok)}
+.two{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+@media (min-width:820px){.two{grid-template-columns:minmax(0,3fr) minmax(0,2fr)}}
+label.f{display:block;font-weight:600;margin:12px 0 4px}
+textarea{width:100%;padding:8px 10px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--text);font-size:14px;line-height:1.5;tab-size:4}
+textarea.code{min-height:260px;background:var(--code-bg);color:var(--code-text);border-color:#30363d;white-space:pre;resize:vertical}
+textarea.prose{font-family:inherit;font-size:1rem;min-height:76px;resize:vertical}
+.btn{background:var(--card);border:1.5px solid var(--line);border-radius:8px;padding:7px 14px}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+.btn.primary:hover{filter:brightness(1.1)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.status{margin-top:10px;padding:8px 12px;border-radius:8px;border:1.5px solid var(--line);font-weight:600}
+.status.ok{background:var(--ok-bg);border-color:var(--ok)}
+.status.no{background:var(--bad-bg);border-color:var(--bad)}
+.status.err{background:var(--mid-bg);border-color:var(--mid)}
+.status p{font-weight:400;margin:4px 0 0}
+table.diff{border-collapse:collapse;width:100%;margin-top:8px;font-size:13px;font-family:ui-monospace,Menlo,Consolas,monospace}
+table.diff th,table.diff td{border:1px solid var(--line);padding:3px 8px;text-align:left;white-space:pre}
+table.diff td.bad{background:var(--bad-bg)}
+table.diff td.good{background:var(--ok-bg)}
+.hint{border-left:4px solid var(--mid);background:var(--mid-bg);padding:6px 12px;border-radius:0 8px 8px 0;margin-top:8px}
+.notice{border-left:4px solid var(--accent);background:var(--accent-bg);padding:8px 12px;border-radius:0 8px 8px 0;margin-top:10px}
+.empty{background:var(--card);border:1px dashed var(--line);border-radius:10px;padding:16px;color:var(--muted);margin-top:12px}
+.exp{min-height:200px;margin-top:8px;font-size:13px}
+.msg{margin-left:10px;color:var(--ok);font-weight:600}
+</style>
+<link rel="stylesheet" href="css/site.css">
+<script src="js/site.js"></script>
+</head>
+<body data-nl-page="port">
+<div class="wrap">
+
+<header>
+  <h1>Port It</h1>
+  <p class="lead">Porting means rewriting working code in another language. It shows you which parts of a program are the idea, and which parts are only spelling. You will port a short Python program to JavaScript, then to a language you haven't used before.</p>
+</header>
+
+<ol class="steps">
+  <li>Choose a program and read the Python</li>
+  <li>Port it to JavaScript and check the output</li>
+  <li>Port it to a new language</li>
+  <li>Record what changed and copy your work out</li>
+</ol>
+
+<section aria-labelledby="h1a">
+  <h2 id="h1a">1. Choose a program</h2>
+  <p class="small" style="margin:0">Your work on each program is kept separately, so you can come back and try another.</p>
+  <div class="choices" id="progs"></div>
+  <div class="ask">
+    <h3 style="margin-top:6px">If you get stuck, ask yourself</h3>
+    <ul>
+      <li>Which part of this is the idea, and which part is only spelling?</li>
+      <li>What does this line look like in JavaScript? What changes again in the new language?</li>
+      <li>What is the error message telling me?</li>
+      <li>Can I port one piece at a time and run it before I move on?</li>
+    </ul>
+  </div>
+</section>
+
+<section aria-labelledby="h2a">
+  <h2 id="h2a">2. Read the Python</h2>
+  <div id="read"></div>
+</section>
+
+<section aria-labelledby="h3a">
+  <h2 id="h3a">3. Port it to JavaScript</h2>
+  <p class="lead" style="margin-bottom:0">Write the JavaScript version in the box. Press Run and the page runs your code and compares what it prints with the Python's output. Use <code>console.log</code> to print.</p>
+  <div id="js"></div>
+</section>
+
+<section aria-labelledby="h4a">
+  <h2 id="h4a">4. Port it to a new language</h2>
+  <p class="lead" style="margin-bottom:0">Now do it again in a language you haven't used. The page can't run this one for you. If you can run it somewhere else, paste what it printed and the page will compare it. You can also check your code against the reference solution.</p>
+  <div class="choices" id="langs"></div>
+  <div id="other"></div>
+</section>
+
+<section aria-labelledby="h5a">
+  <h2 id="h5a">5. What changed</h2>
+  <p class="small" style="margin:0">Short notes are fine. This is the part that carries over to the next program you port.</p>
+  <div id="log"></div>
+</section>
+
+<section aria-labelledby="h6a">
+  <h2 id="h6a">6. Copy your work out</h2>
+  <p class="small" style="margin:0 0 6px">This gathers your code, results and notes as Markdown that you can paste into Moodle, a document or a GitHub issue.</p>
+  <button class="btn primary" id="copy" type="button">Copy as Markdown</button><span class="msg" id="copyMsg" role="status"></span>
+  <textarea class="exp" id="md" readonly aria-label="Your work as Markdown"></textarea>
+  <p style="margin-top:20px"><button class="btn" id="reset" type="button">Start again</button> <span class="small" id="resetMsg"></span></p>
+</section>
+
+</div>
+
+<!-- Reference code and expected output. Plain text, read by the script below. -->
+<script type="text/plain" data-p="p1" data-k="py">
+def classify(mark):
+    if mark >= 70:
+        return "first"
+    elif mark >= 60:
+        return "2:1"
+    elif mark >= 50:
+        return "2:2"
+    elif mark >= 40:
+        return "third"
+    else:
+        return "fail"
+
+marks = [82, 64, 38, 55]
+for m in marks:
+    print(m, classify(m))
+</script>
+<script type="text/plain" data-p="p1" data-k="out">
+82 first
+64 2:1
+38 fail
+55 2:2
+</script>
+<script type="text/plain" data-p="p1" data-k="js">
+function classify(mark) {
+  if (mark >= 70) {
+    return "first";
+  } else if (mark >= 60) {
+    return "2:1";
+  } else if (mark >= 50) {
+    return "2:2";
+  } else if (mark >= 40) {
+    return "third";
+  } else {
+    return "fail";
+  }
+}
+
+const marks = [82, 64, 38, 55];
+for (const m of marks) {
+  console.log(m, classify(m));
+}
+</script>
+<script type="text/plain" data-p="p1" data-k="ruby">
+def classify(mark)
+  if mark >= 70
+    "first"
+  elsif mark >= 60
+    "2:1"
+  elsif mark >= 50
+    "2:2"
+  elsif mark >= 40
+    "third"
+  else
+    "fail"
+  end
+end
+
+marks = [82, 64, 38, 55]
+marks.each do |m|
+  puts "#{m} #{classify(m)}"
+end
+</script>
+<script type="text/plain" data-p="p1" data-k="php">
+<?php
+function classify($mark) {
+    if ($mark >= 70) {
+        return "first";
+    } elseif ($mark >= 60) {
+        return "2:1";
+    } elseif ($mark >= 50) {
+        return "2:2";
+    } elseif ($mark >= 40) {
+        return "third";
+    } else {
+        return "fail";
+    }
+}
+
+$marks = [82, 64, 38, 55];
+foreach ($marks as $m) {
+    echo $m . " " . classify($m) . "\n";
+}
+</script>
+<script type="text/plain" data-p="p1" data-k="java">
+public class Main {
+    static String classify(int mark) {
+        if (mark >= 70) {
+            return "first";
+        } else if (mark >= 60) {
+            return "2:1";
+        } else if (mark >= 50) {
+            return "2:2";
+        } else if (mark >= 40) {
+            return "third";
+        } else {
+            return "fail";
+        }
+    }
+
+    public static void main(String[] args) {
+        int[] marks = {82, 64, 38, 55};
+        for (int m : marks) {
+            System.out.println(m + " " + classify(m));
+        }
+    }
+}
+</script>
+<script type="text/plain" data-p="p1" data-k="go">
+package main
+
+import "fmt"
+
+func classify(mark int) string {
+    if mark >= 70 {
+        return "first"
+    } else if mark >= 60 {
+        return "2:1"
+    } else if mark >= 50 {
+        return "2:2"
+    } else if mark >= 40 {
+        return "third"
+    }
+    return "fail"
+}
+
+func main() {
+    marks := []int{82, 64, 38, 55}
+    for _, m := range marks {
+        fmt.Println(m, classify(m))
+    }
+}
+</script>
+
+<script type="text/plain" data-p="p2" data-k="py">
+text = "the cat and the hat and the bat"
+counts = {}
+for word in text.split():
+    counts[word] = counts.get(word, 0) + 1
+for word in sorted(counts):
+    print(word, counts[word])
+</script>
+<script type="text/plain" data-p="p2" data-k="out">
+and 2
+bat 1
+cat 1
+hat 1
+the 3
+</script>
+<script type="text/plain" data-p="p2" data-k="js">
+const text = "the cat and the hat and the bat";
+const counts = {};
+for (const word of text.split(" ")) {
+  counts[word] = (counts[word] || 0) + 1;
+}
+for (const word of Object.keys(counts).sort()) {
+  console.log(word, counts[word]);
+}
+</script>
+<script type="text/plain" data-p="p2" data-k="ruby">
+text = "the cat and the hat and the bat"
+counts = Hash.new(0)
+text.split.each do |word|
+  counts[word] += 1
+end
+counts.keys.sort.each do |word|
+  puts "#{word} #{counts[word]}"
+end
+</script>
+<script type="text/plain" data-p="p2" data-k="php">
+<?php
+$text = "the cat and the hat and the bat";
+$counts = [];
+foreach (explode(" ", $text) as $word) {
+    $counts[$word] = ($counts[$word] ?? 0) + 1;
+}
+ksort($counts);
+foreach ($counts as $word => $n) {
+    echo $word . " " . $n . "\n";
+}
+</script>
+<script type="text/plain" data-p="p2" data-k="java">
+import java.util.Map;
+import java.util.TreeMap;
+
+public class Main {
+    public static void main(String[] args) {
+        String text = "the cat and the hat and the bat";
+        Map<String, Integer> counts = new TreeMap<>();
+        for (String word : text.split(" ")) {
+            counts.put(word, counts.getOrDefault(word, 0) + 1);
+        }
+        for (String word : counts.keySet()) {
+            System.out.println(word + " " + counts.get(word));
+        }
+    }
+}
+</script>
+<script type="text/plain" data-p="p2" data-k="go">
+package main
+
+import (
+    "fmt"
+    "sort"
+    "strings"
+)
+
+func main() {
+    text := "the cat and the hat and the bat"
+    counts := map[string]int{}
+    for _, word := range strings.Fields(text) {
+        counts[word]++
+    }
+    words := []string{}
+    for word := range counts {
+        words = append(words, word)
+    }
+    sort.Strings(words)
+    for _, word := range words {
+        fmt.Println(word, counts[word])
+    }
+}
+</script>
+
+<script type="text/plain" data-p="p3" data-k="py">
+prices = [4.5, 12.5, 3.25, 8.75]
+total = sum(prices)
+average = total / len(prices)
+print(f"Total: {total:.2f}")
+print(f"Average: {average:.2f}")
+for p in prices:
+    if p > average:
+        print(f"Above average: {p:.2f}")
+</script>
+<script type="text/plain" data-p="p3" data-k="out">
+Total: 29.00
+Average: 7.25
+Above average: 12.50
+Above average: 8.75
+</script>
+<script type="text/plain" data-p="p3" data-k="js">
+const prices = [4.5, 12.5, 3.25, 8.75];
+const total = prices.reduce((a, b) => a + b, 0);
+const average = total / prices.length;
+console.log(`Total: ${total.toFixed(2)}`);
+console.log(`Average: ${average.toFixed(2)}`);
+for (const p of prices) {
+  if (p > average) {
+    console.log(`Above average: ${p.toFixed(2)}`);
+  }
+}
+</script>
+<script type="text/plain" data-p="p3" data-k="ruby">
+prices = [4.5, 12.5, 3.25, 8.75]
+total = prices.sum
+average = total / prices.length
+puts format("Total: %.2f", total)
+puts format("Average: %.2f", average)
+prices.each do |p|
+  puts format("Above average: %.2f", p) if p > average
+end
+</script>
+<script type="text/plain" data-p="p3" data-k="php">
+<?php
+$prices = [4.5, 12.5, 3.25, 8.75];
+$total = array_sum($prices);
+$average = $total / count($prices);
+printf("Total: %.2f\n", $total);
+printf("Average: %.2f\n", $average);
+foreach ($prices as $p) {
+    if ($p > $average) {
+        printf("Above average: %.2f\n", $p);
+    }
+}
+</script>
+<script type="text/plain" data-p="p3" data-k="java">
+public class Main {
+    public static void main(String[] args) {
+        double[] prices = {4.5, 12.5, 3.25, 8.75};
+        double total = 0;
+        for (double p : prices) {
+            total += p;
+        }
+        double average = total / prices.length;
+        System.out.printf("Total: %.2f%n", total);
+        System.out.printf("Average: %.2f%n", average);
+        for (double p : prices) {
+            if (p > average) {
+                System.out.printf("Above average: %.2f%n", p);
+            }
+        }
+    }
+}
+</script>
+<script type="text/plain" data-p="p3" data-k="go">
+package main
+
+import "fmt"
+
+func main() {
+    prices := []float64{4.5, 12.5, 3.25, 8.75}
+    total := 0.0
+    for _, p := range prices {
+        total += p
+    }
+    average := total / float64(len(prices))
+    fmt.Printf("Total: %.2f\n", total)
+    fmt.Printf("Average: %.2f\n", average)
+    for _, p := range prices {
+        if p > average {
+            fmt.Printf("Above average: %.2f\n", p)
+        }
+    }
+}
+</script>
+
+<script>
+/* ---------- Content ---------- */
+const NAMES = {js:'JavaScript', ruby:'Ruby', php:'PHP', java:'Java', go:'Go'};
+const NEW_LANGS = [
+  {id:'ruby', blurb:'Reads a lot like Python, with end instead of indentation.'},
+  {id:'php',  blurb:'Variables start with $, and it mixes with HTML.'},
+  {id:'java', blurb:'Everything sits in a class, and types are written out.'},
+  {id:'go',   blurb:'Small and typed, with no classes and no exceptions.'}
+];
+const PROGS = [
+ {id:'p1', title:'Grade bands', blurb:'A function with if, elif and else, and a loop.',
+  hints:{
+   js:['Start with the function. Which word starts a function in JavaScript, and what wraps its body?',
+       'elif has a different spelling in JavaScript, and each condition needs brackets round it.',
+       'print becomes console.log, and the for loop can use for...of.'],
+   ruby:'Blocks end with the word end, and the last value in a method is returned without writing return.',
+   php:'Variables start with $, and the else-if keyword is one word. Join text with a dot.',
+   java:'Everything lives in a class. The function needs a return type and a typed parameter, and the list becomes an array with a type.',
+   go:'The function states its types, and there is no else after a return. Println puts spaces between its arguments, like print does.'}},
+ {id:'p2', title:'Word counter', blurb:'A dictionary, splitting text and sorting keys.',
+  hints:{
+   js:['A JavaScript object can be used like a Python dictionary. What do you get back when you read a key that isn\'t there?',
+       'counts.get(word, 0) has no direct match. Look at || or ?? to supply a default.',
+       'sorted(counts) sorts the keys. In JavaScript, get the keys with Object.keys first, then sort them.'],
+   ruby:'Hash.new(0) gives every missing key a starting value of 0, so you can add straight away.',
+   php:'The ?? operator supplies a default for a missing key, and ksort sorts an array by its keys.',
+   java:'A TreeMap keeps its keys sorted for you, and getOrDefault does the job of .get with a default.',
+   go:'Reading a missing key from a map gives 0, so counts[word]++ just works. Maps aren\'t ordered, so collect the keys into a slice and sort it.'}},
+ {id:'p3', title:'Price check', blurb:'Totals, an average, and formatted numbers.',
+  hints:{
+   js:['JavaScript has no built-in sum. Look at reduce, or use a loop.',
+       'f-strings become template literals with backticks and ${ }. The .2f becomes toFixed(2).',
+       'len(prices) becomes prices.length, with no brackets.'],
+   ruby:'Arrays have a sum method. For the two decimal places, look at format with %.2f.',
+   php:'array_sum and count do the arithmetic. printf with %.2f handles the formatting, and you add the new line yourself.',
+   java:'Declare the type of every variable. printf with %.2f and %n handles the output, and an array\'s size is .length with no brackets.',
+   go:'Convert the length to a float64 before dividing. Printf with %.2f handles the output, and you add the new line yourself.'}}
+];
+const CODE = {};
+document.querySelectorAll('script[type="text/plain"]').forEach(s => {
+  const p = s.dataset.p, k = s.dataset.k;
+  (CODE[p] = CODE[p] || {})[k] = s.textContent.replace(/^\n/, '').replace(/\s+$/, '');
+});
+const LOG = [
+ ['c1','What changed between Python and JavaScript?'],
+ ['c2','What changed again in the new language?'],
+ ['c3','What stayed the same all the way through?'],
+ ['c4','Which error messages did you hit, and what did each one mean?'],
+ ['c5','What surprised you?']
+];
+
+/* ---------- State ---------- */
+const KEY = 'port-it-v1';
+let state = {v:1, prog:null, lang:null, p:{}, log:{}};
+const $ = id => document.getElementById(id);
+const hot = window.claude && window.claude.hot;
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){} }
+function loadLocal(){ try{ const d = JSON.parse(localStorage.getItem(KEY) || 'null'); if(d && d.v === 1) state = d; }catch(e){} }
+function changed(){ save(); updateMd(); }
+function el(tag, cls, text){ const e = document.createElement(tag); if(cls) e.className = cls; if(text !== undefined) e.textContent = text; return e; }
+function P(id){ return state.p[id] || (state.p[id] = {plan:'', what:'', js:'', jsRes:null, jsHints:0, jsRef:false, t:{}, hints:{}, pasted:{}, pasteRes:{}, ref:{}}); }
+const prog = () => PROGS.find(x => x.id === state.prog);
+
+/* ---------- Checking output ---------- */
+function norm(s){ return String(s).replace(/\r/g,'').split('\n').map(l => l.replace(/\s+$/,'')).join('\n').replace(/\n+$/,''); }
+function compare(actual, expected){
+  const a = norm(actual).split('\n'), e = norm(expected).split('\n');
+  const n = Math.max(a.length, e.length), rows = [];
+  let ok = norm(actual) === norm(expected);
+  for(let i = 0; i < n; i++) rows.push([i+1, e[i] === undefined ? '' : e[i], a[i] === undefined ? '' : a[i], e[i] === a[i]]);
+  return {ok, rows};
+}
+function diffTable(rows){
+  const t = el('table','diff'); t.setAttribute('aria-label','Line by line comparison');
+  const h = el('tr'); ['Line','Expected','Yours',''].forEach(x => h.append(el('th','',x))); t.append(h);
+  rows.forEach(([n, e, a, same]) => {
+    const r = el('tr'); r.append(el('td','',String(n)), el('td','',e), el('td', same ? 'good' : 'bad', a), el('td','',same ? '✓' : '✗')); t.append(r);
+  });
+  return t;
+}
+
+/* ---------- Run JavaScript in a worker ---------- */
+const WORKER_SRC = `
+self.onmessage = function(e){
+  var out = [];
+  var fmt = function(x){ if(typeof x === 'string') return x; if(x !== null && typeof x === 'object'){ try{ return JSON.stringify(x); }catch(_){ return String(x); } } return String(x); };
+  var log = function(){ out.push(Array.prototype.map.call(arguments, fmt).join(' ')); };
+  var fakeConsole = {log: log, info: log, warn: log, error: log};
+  try{
+    (new Function('console', e.data))(fakeConsole);
+    self.postMessage({ok:true, out:out});
+  }catch(err){
+    self.postMessage({ok:false, out:out, name:(err && err.name) || 'Error', msg:String((err && err.message) || err)});
+  }
+};`;
+function runJs(code){
+  return new Promise(resolve => {
+    let w, url;
+    try{
+      url = URL.createObjectURL(new Blob([WORKER_SRC], {type:'text/javascript'}));
+      w = new Worker(url);
+    }catch(e){ resolve({ok:false, out:[], name:'Error', msg:'This page could not start the code runner in your browser.'}); return; }
+    const done = r => { clearTimeout(t); w.terminate(); URL.revokeObjectURL(url); resolve(r); };
+    const t = setTimeout(() => done({ok:false, out:[], name:'Stopped', msg:'Your code ran for too long and was stopped. Is there a loop that never ends?'}), 3000);
+    w.onmessage = e => done(e.data);
+    w.onerror = e => done({ok:false, out:[], name:'Error', msg:(e.message || 'Something went wrong.')});
+    w.postMessage(code);
+  });
+}
+
+/* ---------- Step 1 ---------- */
+function choiceBtn(title, blurb, pressed, onClick){
+  const b = el('button','choice'); b.type = 'button'; b.setAttribute('aria-pressed', String(pressed));
+  b.append(el('b','',title)); if(blurb) b.append(el('span','',blurb));
+  b.addEventListener('click', onClick); return b;
+}
+function renderProgs(){
+  const box = $('progs'); box.textContent = '';
+  PROGS.forEach(p => box.append(choiceBtn(p.title, p.blurb, state.prog === p.id, () => { state.prog = p.id; save(); renderAll(); })));
+}
+
+/* ---------- Step 2 ---------- */
+function renderRead(){
+  const box = $('read'); box.textContent = '';
+  const pr = prog(); if(!pr){ box.append(el('div','empty','Choose a program in step 1.')); return; }
+  const s = P(pr.id);
+  const two = el('div','two');
+  const a = el('div','panel'); a.append(el('h3','','Python')); const pre = el('pre'); pre.textContent = CODE[pr.id].py; pre.tabIndex = 0; a.append(pre);
+  const b = el('div','panel'); b.append(el('h3','','What it prints')); const o = el('pre','out'); o.textContent = CODE[pr.id].out; o.tabIndex = 0; b.append(o);
+  two.append(a, b); box.append(two);
+  const l1 = el('label','f','In a sentence or two, what does this program do?'); const t1 = el('textarea','prose'); t1.id = 'plan1'; l1.htmlFor = 'plan1'; t1.value = s.what;
+  t1.addEventListener('input', () => { s.what = t1.value; changed(); });
+  const l2 = el('label','f','Which lines do you expect to change when you port it, and why?'); const t2 = el('textarea','prose'); t2.id = 'plan2'; l2.htmlFor = 'plan2'; t2.value = s.plan;
+  t2.addEventListener('input', () => { s.plan = t2.value; changed(); });
+  box.append(l1, t1, l2, t2);
+}
+
+/* ---------- Step 3 ---------- */
+function resultBox(res, expected){
+  const box = el('div'); box.setAttribute('aria-live','polite');
+  if(!res){ return box; }
+  if(res.err){
+    const s = el('div','status err'); s.append(el('span','',res.err.name + ': ' + res.err.msg), el('p','','Read the message from the top. It usually says what went wrong and often where.'));
+    box.append(s); if(res.out && res.out.length){ const pre = el('pre'); pre.textContent = res.out.join('\n'); pre.style.margin = '8px 0 0'; box.append(pre); } return box;
+  }
+  const c = compare(res.out.join('\n'), expected);
+  const s = el('div','status ' + (c.ok ? 'ok' : 'no'), c.ok ? '✓ Matches the Python output.' : '✗ Doesn\'t match yet.');
+  if(!c.ok) s.append(el('p','','Compare the lines below. Check spelling, spacing and the order of the lines.'));
+  box.append(s);
+  if(!c.ok) box.append(diffTable(c.rows));
+  return box;
+}
+function renderJs(){
+  const box = $('js'); box.textContent = '';
+  const pr = prog(); if(!pr){ box.append(el('div','empty','Choose a program in step 1.')); return; }
+  const s = P(pr.id), expected = CODE[pr.id].out;
+  const l = el('label','f','Your JavaScript'); const ta = el('textarea','code'); ta.id = 'jsCode'; l.htmlFor = 'jsCode'; ta.spellcheck = false; ta.autocapitalize = 'off'; ta.value = s.js;
+  ta.addEventListener('input', () => { s.js = ta.value; changed(); });
+  box.append(l, ta);
+  const row = el('div','row'); const run = el('button','btn primary','Run'); run.type = 'button';
+  const hb = el('button','btn',''); hb.type = 'button';
+  const rb = el('button','btn',''); rb.type = 'button';
+  row.append(run, hb, rb); box.append(row);
+  const res = el('div'); box.append(res);
+  const hints = el('div'); box.append(hints);
+  const ref = el('div'); box.append(ref);
+  function paintRes(){ res.textContent = ''; if(s.jsRes) res.append(resultBox(s.jsRes, expected)); }
+  function paintHints(){
+    const list = pr.hints.js; hints.textContent = '';
+    for(let i = 0; i < s.jsHints; i++) hints.append(el('div','hint','Hint ' + (i+1) + ': ' + list[i]));
+    hb.textContent = s.jsHints >= list.length ? 'No more hints' : (s.jsHints ? 'Another hint' : 'Give me a hint');
+    hb.disabled = s.jsHints >= list.length;
+  }
+  function paintRef(){
+    ref.textContent = '';
+    rb.textContent = s.jsRef ? 'Hide the reference solution' : 'Show a reference solution';
+    if(s.jsRef){ const p = el('div','panel'); p.append(el('h3','','Reference solution (one of several correct versions)')); const pre = el('pre'); pre.textContent = CODE[pr.id].js; pre.tabIndex = 0; p.append(pre); ref.append(p); }
+  }
+  run.addEventListener('click', async () => {
+    run.disabled = true; run.textContent = 'Running…';
+    const r = await runJs(s.js);
+    s.jsRes = r.ok ? {out:r.out} : {err:{name:r.name, msg:r.msg}, out:r.out};
+    run.disabled = false; run.textContent = 'Run'; paintRes(); changed();
+  });
+  hb.addEventListener('click', () => { if(s.jsHints < pr.hints.js.length){ s.jsHints++; paintHints(); changed(); } });
+  rb.addEventListener('click', () => { s.jsRef = !s.jsRef; paintRef(); changed(); });
+  paintRes(); paintHints(); paintRef();
+}
+
+/* ---------- Step 4 ---------- */
+function renderLangs(){
+  const box = $('langs'); box.textContent = '';
+  NEW_LANGS.forEach(l => box.append(choiceBtn(NAMES[l.id], l.blurb, state.lang === l.id, () => { state.lang = l.id; if(window.NL) NL.setLang(l.id); save(); renderLangs(); renderOther(); updateMd(); })));
+}
+function renderOther(){
+  const box = $('other'); box.textContent = '';
+  const pr = prog();
+  if(!pr){ box.append(el('div','empty','Choose a program in step 1.')); return; }
+  if(!state.lang){ box.append(el('div','empty','Choose a language above.')); return; }
+  const L = state.lang, s = P(pr.id), expected = CODE[pr.id].out;
+  const l = el('label','f','Your ' + NAMES[L]); const ta = el('textarea','code'); ta.id = 'otherCode'; l.htmlFor = 'otherCode'; ta.spellcheck = false; ta.autocapitalize = 'off'; ta.value = s.t[L] || '';
+  ta.addEventListener('input', () => { s.t[L] = ta.value; changed(); });
+  box.append(l, ta);
+  const row = el('div','row'); const hb = el('button','btn',''); hb.type = 'button'; const rb = el('button','btn',''); rb.type = 'button'; row.append(hb, rb); box.append(row);
+  const hint = el('div'); box.append(hint);
+  function paintHint(){
+    hint.textContent = ''; const on = !!s.hints[L];
+    if(on) hint.append(el('div','hint','Hint: ' + pr.hints[L]));
+    hb.textContent = on ? 'Hide the hint' : 'Give me a hint';
+  }
+  hb.addEventListener('click', () => { s.hints[L] = !s.hints[L]; paintHint(); changed(); });
+  const pl = el('label','f','Ran it somewhere else? Paste what it printed here.'); const pt = el('textarea','prose'); pt.id = 'pasted'; pl.htmlFor = 'pasted'; pt.value = s.pasted[L] || '';
+  const pb = el('button','btn','Compare'); pb.type = 'button'; pb.style.marginTop = '8px';
+  const pres = el('div'); pres.setAttribute('aria-live','polite');
+  function paintPaste(){ pres.textContent = ''; const r = s.pasteRes[L]; if(r) pres.append(resultBox({out:r.split('\n')}, expected)); }
+  pt.addEventListener('input', () => { s.pasted[L] = pt.value; changed(); });
+  pb.addEventListener('click', () => { s.pasteRes[L] = pt.value; paintPaste(); changed(); });
+  box.append(pl, pt, pb, pres);
+  const ref = el('div'); box.append(ref);
+  function paintRef(){
+    ref.textContent = ''; rb.textContent = s.ref[L] ? 'Hide the reference solution' : 'Show a reference solution';
+    if(s.ref[L]){ const p = el('div','panel'); p.append(el('h3','','Reference solution in ' + NAMES[L])); const pre = el('pre'); pre.textContent = CODE[pr.id][L]; pre.tabIndex = 0; p.append(pre); ref.append(p); }
+  }
+  rb.addEventListener('click', () => { s.ref[L] = !s.ref[L]; paintRef(); changed(); });
+  paintHint(); paintPaste(); paintRef();
+}
+
+/* ---------- Step 5 ---------- */
+function renderLog(){
+  const b = $('log'); b.textContent = '';
+  LOG.forEach(([id, q]) => {
+    const l = el('label','f',q); l.htmlFor = 'lg-' + id; const t = el('textarea','prose'); t.id = 'lg-' + id; t.value = state.log[id] || '';
+    t.addEventListener('input', () => { state.log[id] = t.value; changed(); });
+    b.append(l, t);
+  });
+}
+
+/* ---------- Export ---------- */
+function fence(s){ return '```\n' + s + '\n```'; }
+function buildMd(){
+  const pr = prog(); const out = ['# Port It' + (pr ? ': ' + pr.title : ''), ''];
+  if(pr){
+    const s = P(pr.id);
+    out.push('## The Python program', '', fence(CODE[pr.id].py), '', '**What it does**', '', s.what.trim() || '_No answer._', '', '**Lines I expected to change**', '', s.plan.trim() || '_No answer._', '');
+    out.push('## JavaScript', '', s.js.trim() ? fence(s.js.trim()) : '_Not written yet._', '');
+    if(s.jsRes){
+      if(s.jsRes.err) out.push('**Last run:** error, ' + s.jsRes.err.name + ': ' + s.jsRes.err.msg, '');
+      else out.push('**Last run:** ' + (compare(s.jsRes.out.join('\n'), CODE[pr.id].out).ok ? 'matched the Python output.' : 'did not match the Python output.'), '');
+    }
+    if(state.lang){
+      const L = state.lang;
+      out.push('## ' + NAMES[L], '', (s.t[L] || '').trim() ? fence(s.t[L].trim()) : '_Not written yet._', '');
+      if(s.pasteRes[L] !== undefined) out.push('**Output I pasted:** ' + (compare(s.pasteRes[L], CODE[pr.id].out).ok ? 'matched the Python output.' : 'did not match the Python output.'), '');
+    }
+  }
+  out.push('## What changed', '');
+  LOG.forEach(([id, q]) => out.push('**' + q + '**', '', (state.log[id] || '').trim() || '_No answer._', ''));
+  return out.join('\n');
+}
+function updateMd(){ $('md').value = buildMd(); if(window.NL) NL.saveMd('port', $('md').value); }
+$('copy').addEventListener('click', async () => {
+  const msg = $('copyMsg'); msg.textContent = '';
+  try{ await navigator.clipboard.writeText($('md').value); msg.textContent = 'Copied.'; }
+  catch(e){ $('md').focus(); $('md').select(); msg.textContent = 'Select the text below and copy it.'; }
+});
+let armed = false, armT = 0;
+$('reset').addEventListener('click', () => {
+  if(!armed){ armed = true; $('resetMsg').textContent = 'This clears everything you have typed. Press again to confirm.'; armT = setTimeout(() => { armed = false; $('resetMsg').textContent = ''; }, 6000); return; }
+  clearTimeout(armT); armed = false; $('resetMsg').textContent = '';
+  state = {v:1, prog:null, lang:null, p:{}, log:{}}; save(); renderAll();
+});
+
+function renderAll(){ renderProgs(); renderRead(); renderJs(); renderLangs(); renderOther(); renderLog(); updateMd(); }
+function start(d){
+  if(d && d.v === 1) state = d; else loadLocal();
+  if(!state.lang && window.NL && NL.getLang() && (typeof NAMES==="undefined" || NAMES[NL.getLang()])) state.lang = NL.getLang();
+  renderAll();
+  if(hot && hot.snapshot) hot.snapshot(() => state);
+}
+if(hot && hot.ready) hot.ready(start); else start((hot && hot.data) || null);
+</script>
+</body>
+</html>

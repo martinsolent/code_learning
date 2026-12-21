@@ -1,0 +1,1213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Name That Language: a code syntax quiz</title>
+<meta name="claude:search" content="A timed quiz that shows a short code snippet and asks which programming language it is written in. Players pick one or more groups of related languages (C-style, web scripting, functional, Lisp dialects, markup and config, shells, classics, assembly for many chips, hardware, esoteric), choose a time limit, then click an answer before the countdown ends. It scores speed and streaks and finishes with a review of missed languages. Similar to a flashcard or trivia game.">
+<style>
+:root{--bg:#f6f8fa;--card:#fff;--text:#1f2328;--muted:#59636e;--line:#d1d9e0;--accent:#0969da;--accent-bg:#ddf4ff;--ok:#1a7f37;--ok-bg:#dafbe1;--bad:#cf222e;--bad-bg:#ffebe9;--warn:#9a6700;--code-bg:#0d1117;--code-text:#e6edf3}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1117;--card:#151b23;--text:#e6edf3;--muted:#9198a1;--line:#3d444d;--accent:#4493f8;--accent-bg:#102a4c;--ok:#3fb950;--ok-bg:#0f2d1a;--bad:#f85149;--bad-bg:#3a1517;--warn:#d29922;--code-bg:#010409}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,pre:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.wrap{max-width:860px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:1.9rem;line-height:1.2;margin:8px 0 4px}
+h2{font-size:1.1rem;margin:28px 0 4px}
+.lead{color:var(--muted);margin:0 0 4px}
+.hidden{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<link rel="stylesheet" href="css/site.css">
+<script src="js/site.js"></script>
+</head>
+<body data-nl-page="quiz">
+<div class="wrap">
+
+<style>
+.chunks{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;margin-top:10px}
+.chunk{text-align:left;background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:12px 14px;display:block;width:100%}
+.chunk:hover{border-color:var(--accent)}
+.chunk[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-bg);box-shadow:inset 0 0 0 1px var(--accent)}
+.chunk b{display:flex;justify-content:space-between;gap:8px}
+.chunk .n{font-weight:400;color:var(--muted);font-size:.85rem;white-space:nowrap}
+.chunk .bl{display:block;color:var(--muted);font-size:.9rem;margin:2px 0 6px}
+.chunk .ls{display:block;font-size:.82rem;color:var(--muted)}
+.tick{display:inline-block;width:1.1em}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.seg{display:inline-flex;border:1.5px solid var(--line);border-radius:8px;overflow:hidden;background:var(--card)}
+.seg button{background:none;border:0;padding:7px 14px;border-right:1px solid var(--line)}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed="true"]{background:var(--accent);color:#fff;font-weight:600}
+.setting{margin-top:14px}
+.setting .lab{display:block;font-weight:600;margin-bottom:6px}
+.btn{background:var(--card);border:1.5px solid var(--line);border-radius:8px;padding:8px 16px}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600;padding:12px 24px;font-size:1.05rem}
+.btn.primary:hover{filter:brightness(1.1)}
+.small{font-size:.9rem;color:var(--muted)}
+</style>
+<header>
+  <h1>Name That Language</h1>
+  <p class="lead" id="tagline">Read the snippet, then pick the language before the clock runs out.</p>
+  <p class="lead"><a href="quiz-about.html" style="color:var(--accent)">About this quiz and how to play</a></p>
+</header>
+
+<section id="menu">
+  <h2>1. Pick your groups</h2>
+  <p class="small" style="margin:0">Choose as many as you like. Pick none and you get everything.</p>
+  <div class="chunks" id="chunks"></div>
+  <div class="row"><button class="btn" id="selAll" type="button">Select all groups</button><button class="btn" id="selNone" type="button">Clear</button></div>
+
+  <h2>2. Set it up</h2>
+  <div class="setting"><span class="lab" id="lblTime">Time per snippet</span>
+    <div class="seg" role="group" aria-labelledby="lblTime" id="segTime"></div></div>
+  <div class="setting"><span class="lab" id="lblCount">Snippets per round</span>
+    <div class="seg" role="group" aria-labelledby="lblCount" id="segCount"></div></div>
+  <div class="setting"><span class="lab" id="lblChoices">Answer choices</span>
+    <div class="seg" role="group" aria-labelledby="lblChoices" id="segChoices"></div></div>
+
+  <div class="row" style="margin-top:26px"><button class="btn primary" id="start" type="button">Start</button></div>
+  <p class="small" id="best"></p>
+</section>
+
+<style>
+.hud{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px 16px;font-weight:600;margin:6px 0 10px}
+.hud span span{font-weight:400;color:var(--muted)}
+.bar{height:12px;background:var(--line);border-radius:6px;overflow:hidden}
+.bar>div{height:100%;width:100%;background:var(--accent);transform-origin:left;transform:scaleX(1)}
+.bar.low>div{background:var(--bad)}
+.clock{font-variant-numeric:tabular-nums;font-weight:700;min-width:3.2em;text-align:right}
+.barrow{display:flex;gap:12px;align-items:center}
+.barrow .bar{flex:1}
+pre.code{background:var(--code-bg);color:var(--code-text);border-radius:10px;padding:16px 18px;margin:14px 0;font:14.5px/1.55 ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;overflow:auto;max-height:46vh;min-height:130px;tab-size:4;white-space:pre}
+.opts{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+@media (min-width:640px){.opts.n6,.opts.n8{grid-template-columns:repeat(4,1fr)}.opts.n4{grid-template-columns:repeat(4,1fr)}}
+.opt{display:flex;align-items:center;gap:10px;text-align:left;background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:12px 12px;min-height:54px}
+.opt:hover:not(:disabled){border-color:var(--accent);background:var(--accent-bg)}
+.opt:disabled{cursor:default}
+.opt kbd{font:600 .75rem ui-monospace,Menlo,Consolas,monospace;border:1px solid var(--line);border-radius:4px;padding:0 5px;color:var(--muted);flex:none}
+.opt.right{border-color:var(--ok);background:var(--ok-bg);box-shadow:inset 0 0 0 1px var(--ok)}
+.opt.wrong{border-color:var(--bad);background:var(--bad-bg);box-shadow:inset 0 0 0 1px var(--bad)}
+.opt .mark{margin-left:auto;font-weight:700}
+.fb{margin-top:16px;padding:12px 14px;border-radius:10px;border:1.5px solid var(--line);background:var(--card)}
+.fb.good{border-color:var(--ok)}
+.fb.miss{border-color:var(--bad)}
+.fb strong{display:block}
+.fb p{margin:4px 0 0;color:var(--muted)}
+</style>
+<section id="quiz" class="hidden" aria-label="Quiz">
+  <div class="hud"><span id="hQ"></span><span id="hScore"></span><span id="hStreak"></span></div>
+  <div class="barrow"><div class="bar" id="bar" aria-hidden="true"><div id="barFill"></div></div><div class="clock" id="clock" aria-hidden="true"></div></div>
+  <pre class="code" id="code" tabindex="0" aria-label="Code snippet"></pre>
+  <div class="opts" id="opts"></div>
+  <div class="fb hidden" id="fb" role="status" aria-live="polite"></div>
+  <div class="row"><button class="btn primary hidden" id="next" type="button">Next</button><button class="btn" id="quit" type="button" style="margin-left:auto">Quit round</button></div>
+</section>
+
+<style>
+.score{font-size:3rem;font-weight:800;line-height:1.1;margin:8px 0}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:14px 0}
+.stat{background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:10px 14px}
+.stat b{display:block;font-size:1.4rem}
+.stat span{color:var(--muted);font-size:.9rem}
+.missed{margin:8px 0 0;padding:0;list-style:none}
+.missed li{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin-bottom:6px}
+.missed .t{color:var(--muted);font-size:.9rem}
+</style>
+<section id="result" class="hidden" aria-label="Results">
+  <h2 style="margin-top:12px" id="rHead"></h2>
+  <div class="score" id="rScore"></div>
+  <p class="lead" id="rLine"></p>
+  <div class="stats" id="rStats"></div>
+  <div id="rMissedWrap"><h2>Worth another look</h2><ul class="missed" id="rMissed"></ul></div>
+  <div class="row" style="margin-top:20px">
+    <button class="btn primary" id="again" type="button">Play again</button>
+    <button class="btn" id="retry" type="button">Retry the ones I missed</button>
+    <button class="btn" id="toMenu" type="button">Back to the menu</button>
+  </div>
+</section>
+
+</div>
+
+<script>
+/* ---------- Language data ---------- */
+const LANGS = {};
+function L(id, name, tell, snippets){
+  LANGS[id] = {id, name, tell, snippets: snippets.map(s => s.replace(/^\n/, '').replace(/\s+$/, ''))};
+}
+
+/* C-style and compiled */
+L('c','C','Manual memory with malloc and free, #include headers, printf, no classes.',[String.raw`
+#include <stdio.h>
+
+int main(void) {
+    int nums[] = {3, 1, 4};
+    printf("%d\n", nums[0]);
+    return 0;
+}`,String.raw`
+char *buf = malloc(64 * sizeof(char));
+if (buf == NULL) {
+    return 1;
+}
+free(buf);`]);
+L('cpp','C++','Looks like C, but with std:: names, templates and << streams.',[String.raw`
+#include <iostream>
+#include <vector>
+
+int main() {
+    std::vector<int> v = {1, 2, 3};
+    for (auto x : v) std::cout << x << "\n";
+}`,String.raw`
+template <typename T>
+T add(T a, T b) {
+    return a + b;
+}`]);
+L('csharp','C#','Capitalised method names, using directives, LINQ, Console.WriteLine.',[String.raw`
+using System;
+
+class Program {
+    static void Main() {
+        Console.WriteLine("Hello");
+    }
+}`,String.raw`
+var names = new List<string> { "Ana", "Bo" };
+var upper = names.Select(n => n.ToUpper()).ToList();
+foreach (var n in upper) Console.WriteLine(n);`]);
+L('java','Java','Everything sits in a class. public static void main and System.out.println.',[String.raw`
+public class Hello {
+    public static void main(String[] args) {
+        System.out.println("Hello");
+    }
+}`,String.raw`
+List<String> names = new ArrayList<>();
+names.add("Ana");
+for (String n : names) {
+    System.out.println(n);
+}`]);
+L('objc','Objective-C','Square-bracket message sends and @-prefixed strings.',[String.raw`
+NSString *name = @"Ana";
+NSLog(@"Hello, %@", name);
+[self.view addSubview:label];`,String.raw`
+@interface Dog : NSObject
+- (void)bark;
+@end`]);
+L('go','Go','package main, := short declarations, and functions that return (value, error).',[String.raw`
+package main
+
+import "fmt"
+
+func main() {
+    msg := "hello"
+    fmt.Println(msg)
+}`,String.raw`
+func divide(a, b int) (int, error) {
+    if b == 0 {
+        return 0, errors.New("divide by zero")
+    }
+    return a / b, nil
+}`]);
+L('rust','Rust','let mut, fn, macros ending in !, and borrowing with & and lifetimes.',[String.raw`
+fn main() {
+    let mut count = 0;
+    count += 1;
+    println!("count is {}", count);
+}`,String.raw`
+fn first_word(s: &str) -> Option<&str> {
+    s.split_whitespace().next()
+}`]);
+L('zig','Zig','const std = @import("std"), @-builtins, and .{} anonymous structs.',[String.raw`
+const std = @import("std");
+
+pub fn main() void {
+    std.debug.print("Hello\n", .{});
+}`,String.raw`
+var i: u32 = 0;
+while (i < 3) : (i += 1) {
+    std.debug.print("{}\n", .{i});
+}`]);
+L('d','D','C-like, but with import std.stdio, auto and foreach.',[String.raw`
+import std.stdio;
+
+void main() {
+    auto xs = [1, 2, 3];
+    foreach (x; xs) writeln(x);
+}`,String.raw`
+class Dog {
+    string name;
+    this(string n) { name = n; }
+}`]);
+L('nim','Nim','Python-style indentation with proc, var and echo. The & operator joins strings.',[String.raw`
+proc greet(name: string): string =
+  result = "Hello, " & name
+
+echo greet("Ana")`,String.raw`
+var x = 5
+for i in 1..3:
+  echo i`]);
+L('crystal','Crystal','Reads like Ruby, but with type annotations after a colon.',[String.raw`
+def greet(name : String)
+  puts "Hello, #{name}"
+end`,String.raw`
+def add(a : Int32, b : Int32) : Int32
+  a + b
+end`]);
+
+/* Web and dynamic scripting */
+L('js','JavaScript','const and let, arrow functions, console.log and the DOM.',[String.raw`
+const nums = [1, 2, 3];
+const doubled = nums.map(n => n * 2);
+console.log(doubled);`,String.raw`
+document.querySelector("#btn").addEventListener("click", () => {
+  fetch("/api/items").then(r => r.json());
+});`]);
+L('ts','TypeScript','JavaScript with type annotations, interfaces and generics.',[String.raw`
+interface User {
+  name: string;
+  age: number;
+}
+const u: User = { name: "Ana", age: 30 };`,String.raw`
+function wrap<T>(value: T): T[] {
+  return [value];
+}`]);
+L('php','PHP','An opening <?php tag, $-prefixed variables, and a dot to join strings.',[String.raw`
+<?php
+$name = "Ana";
+echo "Hello, $name";
+?>`,String.raw`
+foreach ($users as $user) {
+    echo $user->name . "\n";
+}`]);
+L('ruby','Ruby','end keywords, @instance variables, and blocks with do |x|.',[String.raw`
+class Dog
+  def initialize(name)
+    @name = name
+  end
+end`,String.raw`
+[1, 2, 3].each do |n|
+  puts n * 2
+end`]);
+L('perl','Perl','Sigils everywhere: $scalars, @arrays, %hashes, and my to declare.',[String.raw`
+my @list = (1, 2, 3);
+foreach my $n (@list) {
+    print "$n\n";
+}`,String.raw`
+my %ages = (ana => 30, bo => 25);
+while (my ($k, $v) = each %ages) {
+    print "$k is $v\n";
+}`]);
+L('lua','Lua','end keywords, local, curly-brace tables, and .. to join strings.',[String.raw`
+local t = {1, 2, 3}
+for i, v in ipairs(t) do
+  print(i, v)
+end`,String.raw`
+function greet(name)
+  return "Hello, " .. name
+end`]);
+L('coffee','CoffeeScript','Arrows (->) and no braces or semicolons. It compiles to JavaScript.',[String.raw`
+square = (x) -> x * x
+list = [1, 2, 3]
+squares = (square n for n in list)`,String.raw`
+class Animal
+  constructor: (@name) ->
+  speak: -> console.log "#{@name} speaks"`]);
+L('dart','Dart','Typed like Java, single-quoted strings, @override and Flutter widgets.',[String.raw`
+void main() {
+  String name = 'Ana';
+  print('Hello, $name');
+}`,String.raw`
+class Counter extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return Text('Hi');
+  }
+}`]);
+L('python','Python','Indentation instead of braces, def, colons and f-strings.',[String.raw`
+def greet(name):
+    return f"Hello, {name}"
+
+print(greet("Ana"))`,String.raw`
+squares = [n * n for n in range(10) if n % 2 == 0]`]);
+
+/* Data and science */
+L('r','R','<- for assignment, c() vectors and data.frame.',[String.raw`
+scores <- c(90, 85, 70)
+mean(scores)
+df <- data.frame(name = c("a", "b"), score = c(1, 2))`,String.raw`
+library(ggplot2)
+ggplot(df, aes(x = name, y = score)) + geom_col()`]);
+L('julia','Julia','function ... end, dotted broadcasting like .^, and unicode such as π.',[String.raw`
+function area(r)
+    return π * r^2
+end
+println(area(2.0))`,String.raw`
+xs = [1, 2, 3]
+ys = xs .^ 2`]);
+L('matlab','MATLAB','Matrices written as [1 2; 3 4], a trailing quote for transpose, semicolons to hush output.',[String.raw`
+A = [1 2; 3 4];
+B = A';
+disp(A * B)`,String.raw`
+x = linspace(0, 2*pi, 100);
+plot(x, sin(x));`]);
+L('sas','SAS','DATA and PROC steps, each closed with run;',[String.raw`
+data scores;
+  input name $ mark;
+  datalines;
+Ana 90
+Bo 85
+;
+run;
+proc print data=scores; run;`,String.raw`
+proc means data=scores;
+  var mark;
+run;`]);
+L('wolfram','Wolfram Language','Square-bracket calls like Plot[...], capitalised built-ins, and # & shorthand.',[String.raw`
+Plot[Sin[x], {x, 0, 2 Pi}]`,String.raw`
+Map[#^2 &, {1, 2, 3}]`]);
+L('mojo','Mojo','Python-like layout with fn, var and typed arguments.',[String.raw`
+fn main():
+    var x: Int = 5
+    print(x)`,String.raw`
+fn add(a: Int, b: Int) -> Int:
+    return a + b`]);
+L('fortran','Fortran','program ... end program, implicit none and :: declarations.',[String.raw`
+program hello
+  implicit none
+  integer :: i
+  do i = 1, 3
+    print *, i
+  end do
+end program hello`,String.raw`
+real :: x(3) = [1.0, 2.0, 3.0]
+print *, sum(x)`]);
+
+/* JVM and .NET extras */
+L('kotlin','Kotlin','fun, val and var, string templates, and data class.',[String.raw`
+fun main() {
+    val name = "Ana"
+    println("Hello, $name")
+}`,String.raw`
+data class User(val name: String, val age: Int)
+val u = User("Ana", 30)`]);
+L('scala','Scala','def and val, case-match, and object ... extends App.',[String.raw`
+object Hello extends App {
+  val xs = List(1, 2, 3)
+  println(xs.map(_ * 2))
+}`,String.raw`
+def describe(x: Any): String = x match {
+  case 1 => "one"
+  case _ => "other"
+}`]);
+L('groovy','Groovy','Java-ish with optional types, def, closures and the implicit it.',[String.raw`
+def names = ['Ana', 'Bo']
+names.each { println "Hello, $it" }`,String.raw`
+def list = [1, 2, 3]
+list.collect { it * 2 }`]);
+L('clojure','Clojure','Parentheses, defn, and vectors in square brackets.',[String.raw`
+(defn greet [name]
+  (str "Hello, " name))
+
+(println (greet "Ana"))`,String.raw`
+(def nums [1 2 3])
+(map inc nums)`]);
+L('fsharp','F#','let bindings, the |> pipe, and discriminated unions.',[String.raw`
+let square x = x * x
+[1; 2; 3] |> List.map square |> printfn "%A"`,String.raw`
+type Shape =
+    | Circle of float
+    | Square of float`]);
+L('vbnet','Visual Basic .NET','Dim, End Sub, and keywords written as words, not braces.',[String.raw`
+Module Program
+    Sub Main()
+        Dim name As String = "Ana"
+        Console.WriteLine("Hello, " & name)
+    End Sub
+End Module`,String.raw`
+For i As Integer = 1 To 5
+    Console.WriteLine(i)
+Next`]);
+
+/* Functional */
+L('haskell','Haskell','Type signatures with ::, pattern matching, and calls with no parentheses.',[String.raw`
+square :: Int -> Int
+square x = x * x
+
+main = print (map square [1, 2, 3])`,String.raw`
+data Shape = Circle Double | Square Double
+area (Circle r) = pi * r * r`]);
+L('ocaml','OCaml','let rec, let ... in, and the let () = idiom.',[String.raw`
+let rec fact n =
+  if n = 0 then 1 else n * fact (n - 1)
+
+let () = print_int (fact 5)`,String.raw`
+let xs = [1; 2; 3] in
+List.iter (fun x -> Printf.printf "%d\n" x) xs`]);
+L('sml','Standard ML','fun with | pattern clauses, val bindings and fn lambdas.',[String.raw`
+fun fact 0 = 1
+  | fact n = n * fact (n - 1);`,String.raw`
+val xs = [1, 2, 3]
+val ys = map (fn x => x * 2) xs`]);
+L('erlang','Erlang','-module attributes, atoms, -> arrows, and a full stop to end a clause.',[String.raw`
+-module(hello).
+-export([greet/1]).
+
+greet(Name) -> io:format("Hello, ~s~n", [Name]).`,String.raw`
+loop(N) when N > 0 ->
+    io:format("~p~n", [N]),
+    loop(N - 1);
+loop(0) -> ok.`]);
+L('elixir','Elixir','defmodule and def ... do ... end, the |> pipe, and <> to join strings.',[String.raw`
+defmodule Greeter do
+  def hello(name) do
+    "Hello, " <> name
+  end
+end`,String.raw`
+[1, 2, 3]
+|> Enum.map(fn x -> x * 2 end)
+|> IO.inspect()`]);
+L('elm','Elm','View functions that build HTML, and lists with leading commas.',[String.raw`
+view model =
+    div []
+        [ button [ onClick Increment ] [ text "+" ]
+        , text (String.fromInt model)
+        ]`,String.raw`
+type Msg = Increment | Decrement
+
+update msg model =
+    case msg of
+        Increment -> model + 1
+        Decrement -> model - 1`]);
+L('gleam','Gleam','pub fn, imports like gleam/io, and curly braces around a functional core.',[String.raw`
+import gleam/io
+
+pub fn main() {
+  io.println("Hello")
+}`,String.raw`
+pub fn double(x: Int) -> Int {
+  x * 2
+}`]);
+L('lisp','Common Lisp','defun, format t, and loop ... do. Parentheses all the way down.',[String.raw`
+(defun square (x)
+  (* x x))
+
+(format t "~a~%" (square 5))`,String.raw`
+(loop for i from 1 to 5 do (print i))`]);
+L('scheme','Scheme','(define ...) and display. A small, plain Lisp.',[String.raw`
+(define (square x) (* x x))
+(display (square 5))`,String.raw`
+(define (fact n)
+  (if (= n 0)
+      1
+      (* n (fact (- n 1)))))`]);
+L('racket','Racket','Starts with #lang racket and uses displayln.',[String.raw`
+#lang racket
+(define (square x) (* x x))
+(displayln (square 5))`,String.raw`
+#lang racket
+(map add1 '(1 2 3))`]);
+
+/* Mobile */
+L('swift','Swift','let and var, func, optionals with ? and if let.',[String.raw`
+import SwiftUI
+let name = "Ana"
+print("Hello, \(name)")`,String.raw`
+struct Point {
+    var x: Double
+    var y: Double
+}
+let p = Point(x: 1, y: 2)`]);
+
+/* Markup, query and config */
+L('html','HTML','Angle-bracket tags, a DOCTYPE, and nested elements.',[String.raw`
+<!DOCTYPE html>
+<html>
+  <body>
+    <h1>Hello</h1>
+    <a href="/about">About</a>
+  </body>
+</html>`,String.raw`
+<form action="/go">
+  <input type="text" name="q">
+  <button>Go</button>
+</form>`]);
+L('css','CSS','Selectors followed by curly-brace blocks of property: value;',[String.raw`
+.card {
+  display: flex;
+  padding: 1rem;
+  color: #333;
+}`,String.raw`
+@media (max-width: 600px) {
+  nav { display: none; }
+}`]);
+L('sass','Sass (SCSS)','$variables, nested rules and & for the parent selector.',[String.raw`
+$primary: #3498db;
+.button {
+  color: $primary;
+  &:hover { color: darken($primary, 10%); }
+}`]);
+L('sql','SQL','Capitalised SELECT ... FROM ... WHERE keywords and quoted strings.',[String.raw`
+SELECT name, COUNT(*)
+FROM orders
+WHERE total > 10
+GROUP BY name;`,String.raw`
+INSERT INTO users (name, age)
+VALUES ('Ana', 30);
+UPDATE users SET age = 31 WHERE name = 'Ana';`]);
+L('xml','XML','An XML declaration, custom tag names, and often a namespace.',[String.raw`
+<?xml version="1.0" encoding="UTF-8"?>
+<books>
+  <book id="1"><title>Dune</title></book>
+</books>`,String.raw`
+<project xmlns="http://maven.apache.org/POM/4.0.0">
+  <modelVersion>4.0.0</modelVersion>
+</project>`]);
+L('json','JSON','Quoted keys, strict commas, and no comments.',[String.raw`
+{
+  "name": "Ana",
+  "tags": ["a", "b"],
+  "age": 30
+}`,String.raw`
+[{"id": 1, "ok": true}, {"id": 2, "ok": null}]`]);
+L('yaml','YAML','Indentation, key: value pairs, and - list items.',[String.raw`
+name: Ana
+tags:
+  - a
+  - b
+active: true`,String.raw`
+services:
+  web:
+    image: nginx
+    ports:
+      - "80:80"`]);
+L('toml','TOML','[section] headers with key = value lines.',[String.raw`
+[server]
+host = "localhost"
+port = 8080`,String.raw`
+title = "Config"
+
+[[products]]
+name = "Hammer"`]);
+L('markdown','Markdown','# headings, **bold**, [text](url) links and - bullets.',[String.raw`
+# Title
+
+Some **bold** text and a [link](https://example.com).
+
+- item one
+- item two`,String.raw`
+1. First
+2. Second
+
+> A quote
+
+![alt text](cat.png)`]);
+L('graphql','GraphQL','Braces that pick fields, with no commas needed.',[String.raw`
+query {
+  user(id: 1) {
+    name
+    email
+  }
+}`,String.raw`
+type User {
+  id: ID!
+  name: String!
+}`]);
+L('latex','LaTeX','Backslash commands and \\begin{...} ... \\end{...} blocks.',[String.raw`
+\documentclass{article}
+\begin{document}
+Hello, $x^2$
+\end{document}`,String.raw`
+\section{Intro}
+\begin{itemize}
+  \item One
+\end{itemize}`]);
+L('regex','Regular expression','A pattern, not a program: anchors, classes and quantifiers.',[String.raw`
+^(\d{3})-(\d{4})$`,String.raw`
+\b[A-Z][a-z]+\b`]);
+L('docker','Dockerfile','Instruction words such as FROM, RUN and COPY at the start of lines.',[String.raw`
+FROM node:20
+WORKDIR /app
+COPY . .
+RUN npm install
+CMD ["node", "index.js"]`,String.raw`
+FROM python:3.12-slim
+EXPOSE 8000
+ENTRYPOINT ["python", "app.py"]`]);
+L('make','Makefile','target: dependencies, followed by indented recipe lines.',[String.raw`
+build: main.o
+    gcc -o app main.o
+
+clean:
+    rm -f app *.o`,String.raw`
+CC = gcc
+CFLAGS = -Wall
+
+%.o: %.c
+    $(CC) $(CFLAGS) -c $<`]);
+L('hcl','Terraform (HCL)','resource "type" "name" { ... } blocks with key = value inside.',[String.raw`
+resource "aws_instance" "web" {
+  ami           = "ami-123"
+  instance_type = "t2.micro"
+}`,String.raw`
+variable "region" {
+  default = "eu-west-2"
+}`]);
+
+/* Shells and scripting */
+L('bash','Bash','A #!/bin/bash shebang, do ... done, fi, and $variables.',[String.raw`
+#!/bin/bash
+for f in *.txt; do
+  echo "Processing $f"
+done`,String.raw`
+if [ -f "$1" ]; then
+  echo "exists"
+fi`]);
+L('fish','Fish','set name value, and end where other shells use done or fi.',[String.raw`
+set name Ana
+for f in *.txt
+    echo $f
+end`,String.raw`
+function greet
+    echo "Hello, $argv"
+end`]);
+L('powershell','PowerShell','Verb-Noun cmdlets and pipelines of objects.',[String.raw`
+Get-ChildItem -Path . | Where-Object { $_.Length -gt 1MB } | Select-Object Name`,String.raw`
+$name = "Ana"
+Write-Host "Hello, $name"`]);
+L('batch','Batch file','@echo off, set, and %VARIABLE% in percent signs.',[String.raw`
+@echo off
+set NAME=Ana
+echo Hello, %NAME%
+pause`,String.raw`
+if exist file.txt (
+  echo found
+) else (
+  echo missing
+)`]);
+L('awk','AWK','pattern { action } blocks, BEGIN and END, and $1 or $2 for fields.',[String.raw`
+BEGIN { FS = "," }
+{ total += $2 }
+END { print total }`,String.raw`
+/error/ { count++ }
+END { print count }`]);
+L('tcl','Tcl','set, puts and proc. Braces group things because everything is a command.',[String.raw`
+set name "Ana"
+puts "Hello, $name"
+proc square {x} { expr {$x * $x} }`,String.raw`
+foreach n {1 2 3} {
+  puts $n
+}`]);
+L('vba','VBA','Sub ... End Sub, Dim x As, and Office objects like Worksheet.',[String.raw`
+Sub Greet()
+    Dim ws As Worksheet
+    Set ws = ActiveSheet
+    ws.Range("A1").Value = "Hello"
+End Sub`,String.raw`
+For i = 1 To 10
+    Cells(i, 1).Value = i * 2
+Next i`]);
+
+/* Classics */
+L('cobol','COBOL','Capitalised divisions, wordy English-like statements, and full stops.',[String.raw`
+IDENTIFICATION DIVISION.
+PROGRAM-ID. HELLO.
+PROCEDURE DIVISION.
+    DISPLAY "HELLO, WORLD".
+    STOP RUN.`,String.raw`
+WORKING-STORAGE SECTION.
+01 WS-NAME PIC X(20).
+01 WS-COUNT PIC 9(3) VALUE 0.`]);
+L('basic','BASIC','Line numbers, PRINT and GOTO.',[String.raw`
+10 PRINT "HELLO"
+20 INPUT A
+30 IF A > 5 THEN GOTO 10
+40 END`,String.raw`
+10 FOR I = 1 TO 10
+20 PRINT I * I
+30 NEXT I`]);
+L('pascal','Pascal','begin ... end, := for assignment, and a final full stop.',[String.raw`
+program Hello;
+var
+  name: string;
+begin
+  name := 'Ana';
+  writeln('Hello, ', name);
+end.`,String.raw`
+function square(x: integer): integer;
+begin
+  square := x * x;
+end;`]);
+L('ada','Ada','with and use, procedure ... is ... begin ... end, and Put_Line.',[String.raw`
+with Ada.Text_IO; use Ada.Text_IO;
+procedure Hello is
+begin
+   Put_Line("Hello");
+end Hello;`,String.raw`
+for I in 1 .. 5 loop
+   Put_Line(Integer'Image(I));
+end loop;`]);
+L('smalltalk','Smalltalk','Messages sent to objects, := assignment, Transcript show:, and a full stop per statement.',[String.raw`
+| total |
+total := 0.
+1 to: 10 do: [:i | total := total + i].
+Transcript show: total printString; cr.`,String.raw`
+Object subclass: Animal [
+    speak [ ^'...' ]
+]`]);
+L('prolog','Prolog','Facts and rules, where :- means "if", and every clause ends with a full stop.',[String.raw`
+parent(tom, bob).
+parent(bob, ann).
+grandparent(X, Z) :- parent(X, Y), parent(Y, Z).`,String.raw`
+len([], 0).
+len([_|T], N) :- len(T, M), N is M + 1.`]);
+L('forth','Forth','Postfix maths, and colon definitions that end with a semicolon.',[String.raw`
+: square  dup * ;
+5 square .`,String.raw`
+: greet ." Hello" cr ;
+greet
+10 0 do i . loop`]);
+L('logo','Logo','to ... end, repeat, :variables, and turtle commands like forward.',[String.raw`
+to square :size
+  repeat 4 [forward :size right 90]
+end`,String.raw`
+forward 100
+right 90
+repeat 4 [fd 50 rt 90]`]);
+L('apl','APL','Single symbols such as ⍳ and ⍴ instead of keywords.',[String.raw`
++/⍳10`,String.raw`
+avg ← {(+/⍵)÷≢⍵}
+avg 1 2 3 4`]);
+L('asm86','x86 Assembly (Intel syntax)','Plain register names like eax and ebx, destination first, with mov, add and int.',[String.raw`
+section .text
+global _start
+_start:
+    mov eax, 1
+    xor ebx, ebx
+    int 0x80`,String.raw`
+push ebp
+mov ebp, esp
+sub esp, 16`]);
+L('asmarm','ARM Assembly','Registers R0 to R12, MOV and ADD, and # for immediate values.',[String.raw`
+MOV R0, #5
+ADD R1, R0, #3
+BX LR`,String.raw`
+LDR R0, =0x20000000
+ADD R1, R0, #4
+STR R1, [R0]`]);
+
+/* Hardware and niche */
+L('verilog','Verilog','module and endmodule, always @(posedge clk), and <= for non-blocking assignment.',[String.raw`
+module counter(input clk, output reg [3:0] q);
+  always @(posedge clk)
+    q <= q + 1;
+endmodule`,String.raw`
+assign sum = a ^ b;
+assign carry = a & b;`]);
+L('vhdl','VHDL','entity and architecture blocks, port lists, and <= signal assignment. Ada-flavoured.',[String.raw`
+entity half_adder is
+  port (a, b : in bit; s, c : out bit);
+end half_adder;`,String.raw`
+architecture rtl of half_adder is
+begin
+  s <= a xor b;
+  c <= a and b;
+end rtl;`]);
+L('solidity','Solidity','pragma solidity, contract, and types like uint and address.',[String.raw`
+pragma solidity ^0.8.0;
+
+contract Counter {
+    uint public count;
+    function increment() public { count += 1; }
+}`,String.raw`
+mapping(address => uint) public balances;
+function send(address to, uint amount) public {
+    balances[to] += amount;
+}`]);
+L('glsl','GLSL','vec3 and vec4 types, and a main() that writes gl_FragColor.',[String.raw`
+void main() {
+    vec3 col = vec3(1.0, 0.5, 0.2);
+    gl_FragColor = vec4(col, 1.0);
+}`,String.raw`
+uniform float time;
+varying vec2 uv;
+void main() {
+    gl_FragColor = vec4(uv, sin(time), 1.0);
+}`]);
+L('arduino','Arduino','setup() and loop(), with pinMode and digitalWrite.',[String.raw`
+void setup() {
+  pinMode(13, OUTPUT);
+}
+void loop() {
+  digitalWrite(13, HIGH);
+  delay(1000);
+}`,String.raw`
+int led = 9;
+void setup() { Serial.begin(9600); }
+void loop() { analogWrite(led, 128); }`]);
+L('processing','Processing','setup() and draw(), with size(), ellipse() and mouseX.',[String.raw`
+void setup() {
+  size(400, 400);
+}
+
+void draw() {
+  background(255);
+  ellipse(mouseX, mouseY, 30, 30);
+}`]);
+L('gcode','G-code','Lines that start with G or M codes, followed by axes like X and Y.',[String.raw`
+G21
+G90
+G0 X0 Y0
+G1 X10 Y10 F200`]);
+
+/* Esoteric */
+L('brainfuck','Brainfuck','Only eight symbols: + - < > [ ] . and ,',[String.raw`
+++++++++[>++++[>++>+++>+++>+<<<<-]>+>+>->>+[<]<-]>>.>---.`,String.raw`
+,[.,]`]);
+L('lolcode','LOLCODE','HAI and KTHXBYE, with keywords in LOLspeak.',[String.raw`
+HAI 1.2
+CAN HAS STDIO?
+VISIBLE "HELLO"
+KTHXBYE`,String.raw`
+IM IN YR LOOP UPPIN YR i TIL BOTH SAEM i AN 5
+  VISIBLE i
+IM OUTTA YR LOOP`]);
+L('rockstar','Rockstar','Reads like song lyrics, and plain words set numbers.',[String.raw`
+Tommy was a lean mean fighting machine
+Shout Tommy`,String.raw`
+Put 5 into the count
+While the count is greater than 0
+Build the count down
+Shout the count
+`]);
+L('arnoldc','ArnoldC','Schwarzenegger film quotes used as keywords.',[String.raw`
+IT'S SHOWTIME
+TALK TO THE HAND "hello"
+YOU HAVE BEEN TERMINATED`,String.raw`
+HEY CHRISTMAS TREE x
+YOU SET US UP 5
+GET TO THE CHOPPER x
+HERE IS MY INVITATION x
+GET UP 1
+ENOUGH TALK`]);
+
+/* More Lisp dialects */
+L('elisp','Emacs Lisp','defun with message, setq, and Emacs things like buffers and key bindings.',[String.raw`
+(defun greet (name)
+  (message "Hello, %s" name))`,String.raw`
+(global-set-key (kbd "C-c l") 'goto-line)
+(setq inhibit-startup-screen t)`]);
+L('fennel','Fennel','Lisp parentheses with fn, local and .. for joining strings. It compiles to Lua.',[String.raw`
+(fn greet [name]
+  (print (.. "Hello, " name)))`,String.raw`
+(local xs [1 2 3])
+(each [_ x (ipairs xs)] (print x))`]);
+L('janet','Janet','Lisp with @[ ] mutable arrays, var, and += as a macro.',[String.raw`
+(var total 0)
+(each n [1 2 3] (+= total n))
+(print total)`,String.raw`
+(def xs @[1 2 3])
+(array/push xs 4)`]);
+L('hy','Hy','Lisp parentheses over Python: import, range, and f-strings.',[String.raw`
+(defn greet [name]
+  (print f"Hello, {name}"))`,String.raw`
+(import os)
+(for [i (range 3)] (print i))`]);
+
+/* More assembly and machine-level */
+L('asmatt','x86 Assembly (AT&T syntax)','% in front of registers, $ in front of numbers, and instructions with size suffixes like movl.',[String.raw`
+movl $1, %eax
+xorl %ebx, %ebx
+int $0x80`,String.raw`
+pushl %ebp
+movl %esp, %ebp
+subl $16, %esp`]);
+L('arm64','ARM64 Assembly','x0 to x30 and w registers, stp and ldp pairs, and bl to call.',[String.raw`
+stp x29, x30, [sp, #-16]!
+mov x0, #5
+bl printf
+ret`,String.raw`
+ldr x1, [x0, #8]
+add x2, x1, #1
+cbz x2, done`]);
+L('mips','MIPS Assembly','$t0 and $zero style registers, addi, lw and syscall.',[String.raw`
+addi $t0, $zero, 5
+add $t1, $t0, $t0
+syscall`,String.raw`
+lw $t0, 0($sp)
+beq $t0, $zero, done`]);
+L('riscv','RISC-V Assembly','x5 or a0 and ra registers, li, addi and ret.',[String.raw`
+li a0, 10
+addi sp, sp, -16
+sd ra, 8(sp)`,String.raw`
+addi x5, x0, 5
+add x6, x5, x5
+ret`]);
+L('m6502','6502 Assembly','Three registers (A, X, Y), # for immediates and $ for hex addresses. Think Commodore 64 and NES.',[String.raw`
+LDA #$01
+STA $0200
+INX
+BNE loop`,String.raw`
+    LDX #$00
+loop:
+    INX
+    CPX #$10
+    BNE loop
+    RTS`]);
+L('z80','Z80 Assembly','LD instructions with registers like A and HL, and DJNZ loops. Think Game Boy or ZX Spectrum.',[String.raw`
+LD A, 5
+ADD A, B
+JP NZ, loop`,String.raw`
+LD HL, 0x4000
+LD (HL), A
+INC HL
+DJNZ loop`]);
+L('m68k','68000 Assembly','MOVE.W and MOVE.L size suffixes, D0-D7 and A0-A7 registers. Amiga and early Mac.',[String.raw`
+MOVE.W #5, D0
+ADD.W D1, D0
+BRA loop`,String.raw`
+MOVEA.L #$1000, A0
+CLR.L D2
+TRAP #15`]);
+L('wat','WebAssembly (text format)','S-expressions around module and func, with typed instructions like i32.add.',[String.raw`
+(module
+  (func $add (param i32 i32) (result i32)
+    local.get 0
+    local.get 1
+    i32.add))`,String.raw`
+(func $double (param $x i32) (result i32)
+  local.get $x
+  i32.const 2
+  i32.mul)`]);
+
+/* ---------- Groups ---------- */
+const FAMILIES = [
+ {id:'compiled', name:'C-style and compiled', blurb:'Braces, semicolons and a compiler.', langs:['c','cpp','csharp','java','objc','go','rust','zig','d','nim','crystal']},
+ {id:'web', name:'Web and dynamic scripting', blurb:'The languages that run websites and glue things together.', langs:['js','ts','php','ruby','perl','lua','coffee','dart','python']},
+ {id:'data', name:'Data and science', blurb:'Number crunching, statistics and plotting.', langs:['python','r','julia','matlab','sas','wolfram','mojo','fortran']},
+ {id:'jvm', name:'Java and .NET family', blurb:'Languages that share a virtual machine with Java or C#.', langs:['java','kotlin','scala','groovy','clojure','fsharp','csharp','vbnet']},
+ {id:'functional', name:'Functional', blurb:'Pattern matching, pipes and lots of parentheses.', langs:['haskell','ocaml','sml','erlang','elixir','elm','gleam','lisp','scheme','racket','clojure','fsharp']},
+ {id:'mobile', name:'Mobile apps', blurb:'What phone apps are written in.', langs:['swift','objc','kotlin','dart','java','csharp']},
+ {id:'markup', name:'Markup, query and config', blurb:'Not always "programming", but you still have to read them.', langs:['html','css','sass','sql','xml','json','yaml','toml','markdown','graphql','latex','regex','docker','make','hcl']},
+ {id:'shell', name:'Shells and scripting', blurb:'Command lines and automation.', langs:['bash','fish','powershell','batch','awk','tcl','perl','vba']},
+ {id:'classic', name:'The classics', blurb:'Older languages that are still around.', langs:['cobol','fortran','basic','pascal','ada','smalltalk','prolog','lisp','forth','logo','apl','asm86']},
+ {id:'hardware', name:'Hardware and niche', blurb:'Chips, shaders, microcontrollers and smart contracts.', langs:['asm86','asmarm','verilog','vhdl','arduino','processing','glsl','gcode','solidity','c']},
+ {id:'lisps', name:'Lisp dialects', blurb:'Same parentheses, very different homes.', langs:['lisp','scheme','racket','clojure','elisp','fennel','janet','hy']},
+ {id:'assembly', name:'Assembly and machine-level', blurb:'Different chips, different registers and punctuation.', langs:['asm86','asmatt','asmarm','arm64','mips','riscv','m6502','z80','m68k','wat']},
+ {id:'esoteric', name:'Esoteric and odd', blurb:'Languages built as jokes, puzzles or experiments.', langs:['brainfuck','lolcode','rockstar','arnoldc','apl','forth']}
+];
+const famsOf = {};
+FAMILIES.forEach(f => f.langs.forEach(id => { (famsOf[id] = famsOf[id] || new Set()).add(f.id); }));
+Object.keys(LANGS).forEach(id => { if(!famsOf[id]) famsOf[id] = new Set(); });
+const shares = (a,b) => [...famsOf[a]].some(f => famsOf[b].has(f));
+
+/* ---------- Helpers ---------- */
+const $ = id => document.getElementById(id);
+function shuffle(a){ a = a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+const esc = s => String(s);
+
+const settings = {time:15, count:10, choices:4};
+const selected = new Set();
+const OPTIONS = {
+  time:[[10,'10 s'],[15,'15 s'],[20,'20 s'],[30,'30 s'],[0,'No limit']],
+  count:[[10,'10'],[20,'20'],[30,'30'],[0,'All']],
+  choices:[[4,'4'],[6,'6'],[8,'8']]
+};
+
+function poolIds(){
+  if(!selected.size) return Object.keys(LANGS);
+  const s = new Set();
+  FAMILIES.filter(f => selected.has(f.id)).forEach(f => f.langs.forEach(id => s.add(id)));
+  return [...s];
+}
+
+/* ---------- Menu ---------- */
+function buildMenu(){
+  const total = Object.keys(LANGS).length;
+  $('tagline').textContent = 'Read the snippet, then pick the language before the clock runs out. ' + total + ' languages in ' + FAMILIES.length + ' groups.';
+  const box = $('chunks'); box.textContent = '';
+  FAMILIES.forEach(f => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'chunk'; b.dataset.id = f.id;
+    b.setAttribute('aria-pressed','false');
+    const names = f.langs.map(id => LANGS[id].name).join(', ');
+    b.innerHTML = '<b><span><span class="tick" aria-hidden="true"></span><span class="nm"></span></span><span class="n">' + f.langs.length + ' languages</span></b><span class="bl"></span><span class="ls"></span>';
+    b.querySelector('.nm').textContent = f.name;
+    b.querySelector('.bl').textContent = f.blurb;
+    b.querySelector('.ls').textContent = names;
+    b.addEventListener('click', () => { selected.has(f.id) ? selected.delete(f.id) : selected.add(f.id); refreshMenu(); });
+    box.appendChild(b);
+  });
+  [['segTime','time'],['segCount','count'],['segChoices','choices']].forEach(([el,key]) => {
+    const seg = $(el); seg.textContent = '';
+    OPTIONS[key].forEach(([val,label]) => {
+      const b = document.createElement('button'); b.type='button'; b.textContent = label; b.dataset.val = val;
+      b.addEventListener('click', () => { settings[key] = val; refreshMenu(); });
+      seg.appendChild(b);
+    });
+  });
+  refreshMenu();
+}
+function refreshMenu(){
+  document.querySelectorAll('.chunk').forEach(b => {
+    const on = selected.has(b.dataset.id);
+    b.setAttribute('aria-pressed', on);
+    b.querySelector('.tick').textContent = on ? '✓' : '';
+  });
+  [['segTime','time'],['segCount','count'],['segChoices','choices']].forEach(([el,key]) => {
+    $(el).querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(Number(b.dataset.val) === settings[key])));
+  });
+  const n = poolIds().length;
+  $('start').textContent = (selected.size ? 'Start with ' + selected.size + (selected.size === 1 ? ' group' : ' groups') : 'Start with everything') + ' (' + n + ' languages)';
+  const best = getBest();
+  $('best').textContent = best ? 'Your best score with these settings: ' + best : '';
+}
+function bestKey(){ return 'langquiz-best-' + settings.time + '-' + settings.count + '-' + settings.choices + '-' + (selected.size ? [...selected].sort().join('+') : 'all'); }
+function getBest(){ try{ return localStorage.getItem(bestKey()) || ''; }catch(e){ return ''; } }
+function setBest(v){ try{ localStorage.setItem(bestKey(), String(v)); }catch(e){} }
+
+/* ---------- Round ---------- */
+let R = null;
+function buildQueue(ids, limit){
+  const perm = {}; ids.forEach(id => { perm[id] = shuffle(LANGS[id].snippets.map((_,i)=>i)); });
+  const maxPass = Math.max(...ids.map(id => LANGS[id].snippets.length));
+  const q = [];
+  for(let pass=0; pass<maxPass; pass++){
+    shuffle(ids).forEach(id => { if(perm[id][pass] !== undefined) q.push({id, idx:perm[id][pass]}); });
+  }
+  return limit ? q.slice(0, limit) : q;
+}
+function makeChoices(correct, pool, n){
+  const others = pool.filter(x => x !== correct);
+  const take = [];
+  shuffle(others.filter(x => shares(x, correct))).slice(0, Math.ceil((n-1)/2)).forEach(x => take.push(x));
+  const rest = shuffle(others.filter(x => !take.includes(x)));
+  while(take.length < n-1 && rest.length) take.push(rest.pop());
+  if(take.length < n-1){
+    const extra = shuffle(Object.keys(LANGS).filter(x => x !== correct && !take.includes(x)));
+    while(take.length < n-1 && extra.length) take.push(extra.pop());
+  }
+  return shuffle([correct, ...take]);
+}
+function show(which){ ['menu','quiz','result'].forEach(id => $(id).classList.toggle('hidden', id !== which)); window.scrollTo(0,0); }
+
+function startRound(customQueue){
+  const pool = poolIds();
+  const queue = customQueue || buildQueue(pool, settings.count);
+  R = {pool, queue, i:0, score:0, right:0, streak:0, bestStreak:0, missed:[], locked:false, raf:0, times:[]};
+  show('quiz');
+  nextQuestion();
+}
+function nextQuestion(){
+  if(R.i >= R.queue.length){ return finish(); }
+  const item = R.queue[R.i];
+  R.cur = item; R.locked = false;
+  const lang = LANGS[item.id];
+  $('code').textContent = lang.snippets[item.idx];
+  $('code').scrollTop = 0; $('code').scrollLeft = 0;
+  const choices = makeChoices(item.id, R.pool, settings.choices);
+  const box = $('opts'); box.textContent = ''; box.className = 'opts n' + settings.choices;
+  choices.forEach((id, k) => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'opt'; b.dataset.id = id;
+    b.innerHTML = '<kbd aria-hidden="true">' + (k+1) + '</kbd><span class="nm"></span><span class="mark" aria-hidden="true"></span>';
+    b.querySelector('.nm').textContent = LANGS[id].name;
+    b.addEventListener('click', () => answer(id));
+    box.appendChild(b);
+  });
+  $('fb').classList.add('hidden'); $('next').classList.add('hidden');
+  hud(); startTimer();
+}
+function hud(){
+  $('hQ').innerHTML = 'Snippet ' + (R.i+1) + ' <span>of ' + R.queue.length + '</span>';
+  $('hScore').innerHTML = 'Score ' + R.score;
+  $('hStreak').innerHTML = 'Streak ' + R.streak + ' <span>(best ' + R.bestStreak + ')</span>';
+}
+function setBar(frac){ $('barFill').style.transform = 'scaleX(' + Math.max(0,frac) + ')'; $('bar').classList.toggle('low', frac < 0.3); }
+function startTimer(){
+  cancelAnimationFrame(R.raf);
+  if(!settings.time){ setBar(1); $('clock').textContent = '∞'; $('bar').classList.remove('low'); return; }
+  const dur = settings.time * 1000, t0 = performance.now();
+  R.t0 = t0; R.dur = dur;
+  const tick = () => {
+    const left = dur - (performance.now() - t0);
+    if(left <= 0){ setBar(0); $('clock').textContent = '0s'; answer(null); return; }
+    setBar(left/dur); $('clock').textContent = Math.ceil(left/1000) + 's';
+    R.raf = requestAnimationFrame(tick);
+  };
+  R.raf = requestAnimationFrame(tick);
+}
+function answer(id){
+  if(R.locked) return;
+  R.locked = true; cancelAnimationFrame(R.raf);
+  const correct = R.cur.id;
+  const frac = settings.time ? Math.max(0, 1 - (performance.now() - R.t0)/R.dur) : 0;
+  const ok = id === correct;
+  let pts = 0;
+  if(ok){ pts = 100 + Math.round(100 * frac); R.score += pts; R.right++; R.streak++; R.bestStreak = Math.max(R.bestStreak, R.streak); }
+  else { R.streak = 0; R.missed.push({id:correct, chosen:id, idx:R.cur.idx}); }
+  document.querySelectorAll('.opt').forEach(b => {
+    b.disabled = true;
+    const m = b.querySelector('.mark');
+    if(b.dataset.id === correct){ b.classList.add('right'); m.textContent = '✓'; }
+    else if(b.dataset.id === id){ b.classList.add('wrong'); m.textContent = '✗'; }
+  });
+  const fb = $('fb'); fb.className = 'fb ' + (ok ? 'good' : 'miss'); fb.textContent = '';
+  const s = document.createElement('strong'), p = document.createElement('p');
+  if(ok) s.textContent = 'Correct. ' + LANGS[correct].name + ' (+' + pts + ')';
+  else if(id === null) s.textContent = "Time's up. It was " + LANGS[correct].name + '.';
+  else s.textContent = 'Not quite. It was ' + LANGS[correct].name + ', not ' + LANGS[id].name + '.';
+  p.textContent = 'Giveaway: ' + LANGS[correct].tell;
+  fb.append(s, p);
+  const nb = $('next');
+  nb.textContent = (R.i + 1 >= R.queue.length) ? 'See results' : 'Next snippet';
+  nb.classList.remove('hidden'); nb.focus({preventScroll:true});
+  hud();
+}
+function finish(){
+  cancelAnimationFrame(R.raf);
+  const total = R.queue.length, acc = total ? Math.round(100*R.right/total) : 0;
+  const prev = Number(getBest()) || 0;
+  const isBest = R.score > prev && !R.custom;
+  if(isBest && !R.retry) setBest(R.score);
+  show('result');
+  $('rHead').textContent = 'Round finished';
+  $('rScore').textContent = R.score + ' points';
+  $('rLine').textContent = R.right + ' of ' + total + ' right.' + (isBest && !R.retry ? ' That is a new best for these settings.' : '');
+  const st = $('rStats'); st.textContent = '';
+  [['Accuracy', acc + '%'], ['Best streak', R.bestStreak], ['Missed', R.missed.length]].forEach(([l,v]) => {
+    const d = document.createElement('div'); d.className = 'stat'; d.innerHTML = '<b></b><span></span>'; d.querySelector('b').textContent = v; d.querySelector('span').textContent = l; st.appendChild(d);
+  });
+  const ul = $('rMissed'); ul.textContent = '';
+  R.missed.forEach(m => {
+    const li = document.createElement('li');
+    li.innerHTML = '<strong></strong><div class="t"></div>';
+    li.querySelector('strong').textContent = LANGS[m.id].name;
+    li.querySelector('.t').textContent = (m.chosen ? 'You picked ' + LANGS[m.chosen].name + '. ' : 'Ran out of time. ') + LANGS[m.id].tell;
+    ul.appendChild(li);
+  });
+  $('rMissedWrap').classList.toggle('hidden', !R.missed.length);
+  $('retry').classList.toggle('hidden', !R.missed.length);
+  R.finished = true;
+}
+
+/* ---------- Wiring ---------- */
+$('start').addEventListener('click', () => startRound());
+$('next').addEventListener('click', () => { R.i++; nextQuestion(); });
+$('quit').addEventListener('click', () => { cancelAnimationFrame(R.raf); show('menu'); refreshMenu(); });
+$('again').addEventListener('click', () => startRound());
+$('toMenu').addEventListener('click', () => { show('menu'); refreshMenu(); });
+$('retry').addEventListener('click', () => {
+  const q = shuffle(R.missed.map(m => ({id:m.id, idx:m.idx})));
+  const pool = R.pool;
+  startRound(q); R.pool = pool; R.retry = true;
+});
+$('selAll').addEventListener('click', () => { FAMILIES.forEach(f => selected.add(f.id)); refreshMenu(); });
+$('selNone').addEventListener('click', () => { selected.clear(); refreshMenu(); });
+document.addEventListener('keydown', e => {
+  if(!R || $('quiz').classList.contains('hidden') || R.locked || e.ctrlKey || e.metaKey || e.altKey) return;
+  const k = parseInt(e.key, 10);
+  if(k >= 1 && k <= 9){ const b = $('opts').children[k-1]; if(b) b.click(); }
+});
+buildMenu();
+</script>
+</body>
+</html>

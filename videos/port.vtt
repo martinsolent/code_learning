@@ -1,0 +1,73 @@
+WEBVTT
+
+00:00:00.300 --> 00:00:01.197
+This is Port It.
+
+00:00:01.197 --> 00:00:07.248
+You'll take a small Python program and rewrite it in JavaScript, then in a language you haven't used before.
+
+00:00:07.248 --> 00:00:12.908
+Porting is a good way to find out which parts of a program are the idea, and which are just spelling.
+
+00:00:13.808 --> 00:00:18.407
+Start by choosing a program, then read the Python and the output it should produce.
+
+00:00:18.407 --> 00:00:22.341
+Write down what the program does, and which lines you expect to change.
+
+00:00:23.241 --> 00:00:25.113
+Next, write the JavaScript version.
+
+00:00:25.113 --> 00:00:29.499
+Press Run, and the page runs your code and checks its output against the Python's.
+
+00:00:29.499 --> 00:00:32.334
+If it doesn't match, it shows you which lines differ.
+
+00:00:32.334 --> 00:00:38.111
+If you're stuck, open the hints one at a time, and only look at the reference solution once you've had a go.
+
+00:00:39.011 --> 00:00:41.362
+Then choose a new language and port it again.
+
+00:00:41.362 --> 00:00:47.686
+This time the page can't run your code for you, so run it somewhere else if you can, and paste what it prints to compare.
+
+00:00:47.686 --> 00:00:49.933
+Or check it against the reference solution.
+
+00:00:50.833 --> 00:00:52.402
+Finally, record what changed.
+
+00:00:52.402 --> 00:00:54.728
+What changed between Python and JavaScript?
+
+00:00:54.728 --> 00:00:56.838
+What changed again in the new language?
+
+00:00:56.838 --> 00:00:59.056
+What stayed the same all the way through?
+
+00:00:59.056 --> 00:01:03.655
+Add the error messages you hit, and what they meant, and anything that surprised you.
+
+00:01:04.555 --> 00:01:09.743
+If you get stuck, ask yourself: Which part of this is the idea, and which part is only spelling?
+
+00:01:09.743 --> 00:01:14.499
+What does this line look like in JavaScript, and what changes again in the new language?
+
+00:01:14.499 --> 00:01:16.498
+What is the error message telling me?
+
+00:01:16.498 --> 00:01:19.957
+And can I port one piece at a time, and run it before I move on?
+
+00:01:20.857 --> 00:01:23.396
+When you're done, copy your work out as Markdown.
+
+00:01:24.296 --> 00:01:25.727
+That's all there is to it.
+
+00:01:25.727 --> 00:01:27.709
+Choose a program, and start porting.

@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>About Name That Language</title>
+<meta name="description" content="Name That Language is a timed quiz where you read a short piece of code and pick the programming language it is written in. This page explains what it is, how to play and what is inside.">
+<style>
+:root{--bg:#f6f8fa;--card:#fff;--text:#1f2328;--muted:#59636e;--line:#d1d9e0;--accent:#0969da}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1117;--card:#151b23;--text:#e6edf3;--muted:#9198a1;--line:#3d444d;--accent:#4493f8}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+a{color:var(--accent)}
+a:focus-visible,summary:focus-visible,video:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.wrap{max-width:780px;margin:0 auto;padding:20px 16px 56px}
+nav{display:flex;gap:16px;font-size:.95rem;margin-bottom:8px}
+h1{font-size:2rem;line-height:1.2;margin:12px 0 6px}
+h2{font-size:1.25rem;margin:36px 0 6px}
+.lead{font-size:1.1rem;color:var(--muted);margin:0 0 16px}
+video{width:100%;border-radius:10px;border:1px solid var(--line);background:#000;display:block}
+.btn{display:inline-block;background:var(--accent);color:#fff;text-decoration:none;font-weight:600;padding:12px 24px;border-radius:8px;margin:8px 0}
+.btn:hover{filter:brightness(1.1)}
+ol,ul{padding-left:1.3rem}
+li{margin:4px 0}
+.groups{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px;padding:0;list-style:none}
+.groups li{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin:0}
+.groups span{color:var(--muted);font-size:.9rem}
+details{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 14px;margin-top:10px}
+summary{cursor:pointer;font-weight:600}
+footer{margin-top:40px;color:var(--muted);font-size:.9rem}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav><a href="index.html">Learn a New Language</a><a href="quiz.html">Play the quiz</a><a href="README.md">README</a></nav>
+
+<h1>About Name That Language</h1>
+<p class="lead">A quiz about reading code. You see a short snippet and have to name the language before the clock runs out.</p>
+
+<video controls preload="metadata" poster="videos/quiz.jpg" aria-describedby="vdesc">
+  <source src="videos/quiz.mp4" type="video/mp4">
+  <track kind="captions" src="videos/quiz.vtt" srclang="en" label="English" default>
+  Your browser can't play this video. The text version is just below.
+</video>
+<p id="vdesc" style="color:var(--muted);font-size:.9rem;margin:6px 0 0">A short narrated walk through choosing groups, setting up a round, answering a snippet and reading the results.</p>
+<details>
+<summary>Read the video narration</summary>
+<p>This is Name That Language, a quiz about reading code. You're shown a short snippet, and you have to work out which programming language it's written in.</p>
+<p>Start by choosing your groups. Related languages are bundled together, such as the Lisp dialects, the assembly languages, or the languages that run websites. Pick as many groups as you like, or none at all to get everything.</p>
+<p>Then set up the round. You can give yourself a shorter or longer clock on each snippet, or switch the clock off. You can also choose how many snippets are in a round, and how many answers to choose between.</p>
+<p>Each question shows a snippet and a row of possible languages. The bar along the top counts down, so click an answer before it runs out. On a keyboard, the number keys work too.</p>
+<p>Once you answer, the page tells you whether you were right, and gives you a one line giveaway, the kind of detail that experienced programmers spot straight away. Faster correct answers earn more points, and a run of correct answers builds your streak.</p>
+<p>At the end you get your score, your accuracy and your best streak. Anything you missed is listed with its giveaway, and you can replay just those snippets. Your best score for each set of options is kept on your own device.</p>
+<p>That's the quiz. Choose a group, and see how many you can name.</p>
+</details>
+
+<p><a class="btn" href="quiz.html">Play the quiz</a></p>
+
+<h2>What it is</h2>
+<p>Most programmers can tell at a glance that a snippet is Python or HTML, and fewer can place something like Fennel, Janet or a bit of 6502 assembly. The quiz trains that instinct. Each snippet is a few lines long and has features that give its language away: how variables are declared, which keywords close a block, what the punctuation looks like. The aim is to notice those features, not to memorise answers.</p>
+<p>There are 100 languages and 197 snippets, in 13 overlapping groups. Because the wrong answers on each question come mostly from related languages, a round of Java snippets will put Kotlin and C# on the screen as well, and you have to look closely to tell them apart.</p>
+
+<h2>How to play</h2>
+<ol>
+<li>Choose one or more groups on the start page. If you choose none, every language is in play.</li>
+<li>Set the time per snippet, the number of snippets and the number of answer choices.</li>
+<li>Read each snippet and click a language, or press its number key, before the bar empties.</li>
+<li>Read the one line giveaway that appears after each answer. Press Next, or Enter, to carry on.</li>
+<li>At the end, look over the languages you missed and replay just those if you want to.</li>
+</ol>
+<p>A correct answer scores 100 points, plus up to 100 more for answering quickly. Wrong answers and timeouts score nothing and reset your streak. Your best score for each combination of settings is stored in your browser, on your own device only.</p>
+
+<h2>The groups</h2>
+<ul class="groups">
+<li>C-style and compiled <span>11</span></li>
+<li>Web and dynamic scripting <span>9</span></li>
+<li>Data and science <span>8</span></li>
+<li>Java and .NET family <span>8</span></li>
+<li>Functional <span>12</span></li>
+<li>Lisp dialects <span>8</span></li>
+<li>Mobile apps <span>6</span></li>
+<li>Markup, query and config <span>15</span></li>
+<li>Shells and scripting <span>8</span></li>
+<li>The classics <span>12</span></li>
+<li>Assembly and machine-level <span>10</span></li>
+<li>Hardware and niche <span>10</span></li>
+<li>Esoteric and odd <span>6</span></li>
+</ul>
+<p>Some languages sit in more than one group. The numbers above count languages per group, not unique languages.</p>
+
+<h2>Using it with a class</h2>
+<p>It works as a warm-up at the start of a session, or as a way into a discussion of what makes syntax readable. After a round, ask what gave each language away and which pairs were hardest to tell apart. The quiz works on phones, so students can play on their own devices.</p>
+
+<footer>
+<p><a href="quiz.html">Play the quiz</a> · <a href="README.md">Read the README</a></p>
+</footer>
+</div>
+</body>
+</html>

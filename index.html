@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Learn a New Language: start here</title>
+<meta name="description" content="Five activities and a quiz that help you teach yourself a new programming language, starting from the Python, HTML and JavaScript you already know.">
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body class="nl-page" data-nl-page="start">
+<header class="wrap">
+  <h1>Learn a new programming language by using the ones you already know</h1>
+  <p class="lead">You can write some Python, and you have met HTML, CSS and JavaScript. Your next language, and the one after that, will not come with a full course. This site gives you a way to teach yourself.</p>
+</header>
+
+<main class="wrap" style="padding-top:0">
+<section aria-labelledby="why">
+  <h2 id="why">What this is for</h2>
+  <p>Most languages share the same handful of ideas: store a value, make a decision, repeat something, group some code under a name. What changes is the spelling. A student who sees that quickly can pick up a new language in an afternoon of reading and trying things. A student who does not will treat every language as a fresh start.</p>
+  <p>The activities here train the habit of looking for what carries over, guessing, then checking. You work in one new language at a time, chosen below.</p>
+</section>
+
+<section aria-labelledby="language" id="language">
+  <h2 id="language-h">Choose your new language</h2>
+  <p class="small" id="language-note">Pick one to start. Every activity uses it, and you can change it later. If you want to try a second language, change it and the activities will keep the answers you gave for the first.</p>
+  <div class="choices" id="choices" role="group" aria-labelledby="language-h"></div>
+  <p class="msg" id="chosen" aria-live="polite"></p>
+</section>
+
+<section aria-labelledby="path">
+  <h2 id="path">The path</h2>
+  <p>Start with the guide, then work through the activities in order. Each one builds on the one before, from reading code to writing it.</p>
+  <ol class="steps" id="steps">
+    <li><a class="step" href="guide.html" data-id="guide"><span class="n">0</span><b>Guide: how to learn a language</b><span>Why your existing skills transfer, what to look for, and how to use documentation and AI help sensibly.</span></a></li>
+    <li><a class="step" href="rosetta.html" data-id="rosetta"><span class="n">1</span><b>Rosetta Grid</b><span>See how twelve basic ideas are spelled in the new language next to Python and JavaScript.</span></a></li>
+    <li><a class="step" href="cold.html" data-id="cold"><span class="n">2</span><b>Read It Cold</b><span>Work out what a whole program does, line by line, before you run it.</span></a></li>
+    <li><a class="step" href="predict.html" data-id="predict"><span class="n">3</span><b>Predict, Run, Explain</b><span>Predict the output of short snippets, then find out where your old habits misled you.</span></a></li>
+    <li><a class="step" href="port.html" data-id="port"><span class="n">4</span><b>Port It</b><span>Rewrite working Python and JavaScript programs in the new language.</span></a></li>
+    <li><a class="step" href="project.html" data-id="project"><span class="n">5</span><b>Same Tiny Project</b><span>Build a small program from scratch in stages, with the output to check against.</span></a></li>
+    <li><a class="step" href="quiz.html" data-id="quiz"><span class="n">6</span><b>Name That Language</b><span>A timed quiz on recognising a hundred languages by their syntax. A good way to finish.</span></a></li>
+  </ol>
+  <p>Your answers are collected on <a href="notebook.html">My notebook</a>, where you can copy them out as Markdown or download them to hand in.</p>
+</section>
+
+<section aria-labelledby="how">
+  <h2 id="how">How to work through it</h2>
+  <ul>
+    <li>Use a real editor or the language's own online playground alongside the page. The activities tell you what to type, and you learn more by running it than by reading it.</li>
+    <li>Everything you type is stored in this browser only. Nothing is sent anywhere, so use the notebook page to export your work before you clear your browser data or switch device.</li>
+    <li>Guess before you check. A wrong guess you notice teaches more than a right answer you copy.</li>
+  </ul>
+</section>
+</main>
+<script src="js/site.js"></script>
+<script>
+(function(){
+  var L=[
+    {id:'ruby',n:'Ruby',b:'Reads a lot like Python. Blocks close with end instead of indentation.'},
+    {id:'php',n:'PHP',b:'Variables start with $. Lines end with semicolons. Common on the web server side.'},
+    {id:'java',n:'Java',b:'Everything lives in a class, and every variable has a declared type.'},
+    {id:'go',n:'Go',b:'Small and strict. Braces, types after names, and no unused variables.'}
+  ];
+  var box=document.getElementById('choices'), msg=document.getElementById('chosen');
+  function render(){
+    var cur=NL.getLang(); box.textContent='';
+    L.forEach(function(l){
+      var b=document.createElement('button'); b.type='button'; b.className='choice'; b.setAttribute('aria-pressed',cur===l.id?'true':'false');
+      var t=document.createElement('b'); t.textContent=l.n; var s=document.createElement('span'); s.textContent=l.b;
+      b.appendChild(t); b.appendChild(s);
+      b.addEventListener('click',function(){ NL.setLang(l.id); render(); });
+      box.appendChild(b);
+    });
+    msg.textContent=cur?('You are learning '+NL.LANG_NAMES[cur]+'. Next, read the guide.'):'';
+  }
+  render();
+  function steps(){
+    document.querySelectorAll('#steps .step').forEach(function(a){
+      if(NL.touched(a.getAttribute('data-id'))) a.classList.add('done');
+    });
+  }
+  window.addEventListener('load',steps);
+})();
+</script>
+</body>
+</html>
