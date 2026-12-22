@@ -79,3 +79,21 @@
 .nl-page .status{display:inline-block;font-size:.85rem;border-radius:999px;padding:1px 10px;border:1px solid var(--line);color:var(--muted)}
 .nl-page .status.done{border-color:var(--ok);color:var(--ok)}
 @media (prefers-reduced-motion:reduce){.nl-page *,.nl-nav *{animation:none!important;transition:none!important}}
+
+/* Wide screens: the site bar becomes a left sidebar and the content scrolls beside it.
+   Narrow screens keep the bar across the top. */
+@media screen and (min-width:900px){
+  body[data-nl-page]{padding-left:240px}
+  .nl-nav{position:fixed;top:0;bottom:0;left:0;width:240px;overflow-y:auto;border-bottom:0;border-right:1px solid #30363d;z-index:10}
+  .nl-nav-in{flex-direction:column;flex-wrap:nowrap;align-items:stretch;min-height:100%;padding:16px 12px;gap:12px}
+  .nl-brand{padding:0 9px 10px;border-bottom:1px solid #30363d;margin:0}
+  .nl-nav ul{flex-direction:column;flex-wrap:nowrap;gap:2px}
+  .nl-nav li{margin:0}
+  .nl-nav li a{display:block;padding:7px 9px}
+  .nl-lang{margin:auto 0 0;padding:10px 9px 0;border-top:1px solid #30363d}
+}
+@media print{.nl-nav{display:none}}
+/* Same link colours in the site bar on every page. */
+.nl-page .nl-nav ul a{color:#c9d1d9}
+.nl-page .nl-nav a.nl-brand,.nl-page .nl-nav ul a:hover,.nl-page .nl-nav ul a[aria-current="page"]{color:#fff}
+.nl-page .nl-lang a{color:#79c0ff}
